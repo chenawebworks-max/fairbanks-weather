@@ -1,0 +1,574 @@
+package net.akadventure.fairbanksweather;
+
+import android.app.AlertDialog;
+import android.Manifest;
+import android.content.Intent;
+import android.net.Uri;
+import android.content.pm.PackageManager;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+import android.os.Build;
+import android.os.Bundle;
+import android.text.TextUtils;
+import android.view.Gravity;
+import android.view.View;
+import android.widget.FrameLayout;
+import android.widget.HorizontalScrollView;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
+import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
+import com.google.android.material.appbar.MaterialToolbar;
+import com.google.android.material.card.MaterialCardView;
+import org.json.JSONArray;
+import org.json.JSONObject;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
+import java.util.TimeZone;
+
+public class MainActivity extends AppCompatActivity {
+    private LinearLayout col;
+    private SwipeRefreshLayout swipe;
+    private JSONObject data;
+
+    @Override protected void onCreate(Bundle b) {
+        super.onCreate(b);
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setBackgroundColor(0xFF0A1016);
+        MaterialToolbar bar = new MaterialToolbar(this);
+        bar.setTitle("Fairbanks Weather");
+        bar.setTitleTextColor(0xFFF2F8FB);
+        bar.setSubtitle("by Chena Web Works");
+        bar.setSubtitleTextColor(0xFF8AA8B5);
+        bar.inflateMenu(R.menu.main);
+        bar.setOnMenuItemClickListener(item -> {
+            if (item.getItemId() == R.id.action_settings) { startActivity(new Intent(this, SettingsActivity.class)); return true; }
+            if (item.getItemId() == R.id.action_stations) { startActivity(new Intent(this, StationActivity.class)); return true; }
+            if (item.getItemId() == R.id.action_refresh) { refresh(); return true; }
+            if (item.getItemId() == R.id.action_about) { showAbout(); return true; }
+            return false;
+        });
+        root.addView(bar, new LinearLayout.LayoutParams(-1, -2));
+        swipe = new SwipeRefreshLayout(this);
+        android.widget.ScrollView sc = new android.widget.ScrollView(this);
+        col = new LinearLayout(this);
+        col.setOrientation(LinearLayout.VERTICAL);
+        col.setPadding(dp(16), dp(8), dp(16), dp(32));
+        sc.addView(col);
+        swipe.addView(sc);
+        swipe.setOnRefreshListener(this::refresh);
+        root.addView(swipe, new LinearLayout.LayoutParams(-1, 0, 1));
+        setContentView(root);
+        SysBars.attach(this, root);
+        maybePerms();
+        AlertReceiver.schedule(this);
+        renderFromCache();
+        refresh();
+    }
+
+    @Override protected void onResume() {
+        super.onResume();
+        renderFromCache();
+    }
+
+    private void maybePerms() {
+        if (Prefs.locationMode(this) == 1) {
+            if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+                ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION}, 1);
+            }
+        }
+        if (Build.VERSION.SDK_INT >= 33) {
+            if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.POST_NOTIFICATIONS}, 2);
+            }
+        }
+    }
+
+    private void refresh() {
+        swipe.setRefreshing(true);
+        new Thread(() -> {
+            try {
+                WeatherData.fetch(this);
+                WeatherWidgetProvider.refreshAsync(this);
+            } catch (Exception ignored) {}
+            runOnUiThread(() -> { swipe.setRefreshing(false); renderFromCache(); });
+        }).start();
+    }
+
+    private void renderFromCache() {
+        String raw = getSharedPreferences(WeatherData.PREFS, MODE_PRIVATE).getString("json", null);
+        col.removeAllViews();
+        if (raw == null) {
+            TextView t = tv("Loading Fairbanks weather…", 16, 0xFFB9D3DF);
+            col.addView(t);
+            return;
+        }
+        try {
+            data = new JSONObject(raw);
+            render(data);
+        } catch (Exception e) {
+            col.addView(tv("Could not read weather data.", 16, 0xFFB9D3DF));
+        }
+    }
+
+    private void render(JSONObject d) throws Exception {
+        boolean celsius = Prefs.celsius(this);
+        JSONObject cur = d.optJSONObject("current");
+        if (cur == null) cur = new JSONObject();
+        String place = cur.optString("station", "Fairbanks, Alaska");
+        if (Prefs.locationMode(this) == 2) place = Prefs.stationName(this) + " (" + Prefs.stationId(this) + ")";
+        col.addView(tv(place, 14, 0xFFB9D3DF));
+
+        // Current card: sky is an ImageView behind wrap-content text (a PNG background
+        // would use its intrinsic size and leave a huge empty gap on dense screens).
+        MaterialCardView now = card();
+        now.setCardBackgroundColor(0xFF0F2A38);
+        now.setStrokeWidth(0);
+        FrameLayout skyFrame = new FrameLayout(this);
+        ImageView sky = new ImageView(this);
+        Double kpNow = null;
+        JSONObject au0 = d.optJSONObject("aurora");
+        if (au0 != null && au0.has("kp_now") && !au0.isNull("kp_now")) kpNow = au0.optDouble("kp_now");
+        String chanceNow = au0 != null ? au0.optString("chance_now", null) : null;
+        int skyRes = WeatherData.backgroundRes(cur.optString("icon"), kpNow, chanceNow);
+        if (skyRes != 0) sky.setImageResource(skyRes);
+        sky.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        sky.setLayoutParams(new FrameLayout.LayoutParams(-1, -1));
+        skyFrame.addView(sky);
+        LinearLayout n = inner();
+        LinearLayout row = h();
+        ImageView icon = new ImageView(this);
+        int ic = WeatherData.iconRes(this, cur.optString("icon"));
+        if (ic != 0) icon.setImageResource(ic);
+        LinearLayout.LayoutParams ip = new LinearLayout.LayoutParams(dp(72), dp(72));
+        row.addView(icon, ip);
+        Double nowF = cur.has("temp_f") && !cur.isNull("temp_f") ? cur.optDouble("temp_f") : null;
+        TextView big = tv(temp(cur.opt("temp_f"), celsius), 58, WeatherData.isVeryCold(nowF) ? 0xFF7EC8FF : 0xFFFFFFFF);
+        big.setTypeface(Typeface.SANS_SERIF, Typeface.BOLD);
+        row.addView(big);
+        n.addView(row);
+        n.addView(tv(cur.optString("conditions", ""), 20, 0xFFFFFFFF));
+        JSONObject wdg = d.optJSONObject("widget");
+        if (wdg != null && (wdg.has("today_high_f") || wdg.has("today_low_f")))
+            n.addView(tv("H:" + temp(wdg.opt("today_high_f"), celsius) + "   L:" + temp(wdg.opt("today_low_f"), celsius), 16, 0xFFF2F8FB));
+        String meta = "";
+        if (cur.has("wind_chill_f") && cur.optDouble("wind_chill_f") != cur.optDouble("temp_f", 999))
+            meta += "Feels " + temp(cur.opt("wind_chill_f"), celsius) + "   ";
+        if (cur.optInt("wind_mph", 0) == 0) meta += "Calm   ";
+        else meta += "Wind " + cur.optString("wind_dir") + " " + cur.optInt("wind_mph") + " mph   ";
+        if (cur.has("humidity")) meta += "Humidity " + cur.optInt("humidity") + "%   ";
+        if (cur.has("pressure_inhg")) meta += cur.optDouble("pressure_inhg") + " inHg";
+        n.addView(oneLine(tv(meta.trim(), 14, 0xFFB9D3DF)));
+        n.addView(tv("Updated " + d.optString("generated_ak", ak(cur.optString("time"))), 12, 0xFF8AA8B5));
+        skyFrame.addView(n, new FrameLayout.LayoutParams(-1, -2));
+        now.addView(skyFrame);
+        col.addView(now);
+
+        // Aurora directly under current conditions, before Next hours
+        View aurora = auroraCard(d);
+        if (aurora != null) col.addView(aurora);
+
+        // Hourly
+        JSONArray hourly = d.optJSONArray("hourly");
+        if (hourly != null && hourly.length() > 0) {
+            HorizontalScrollView hsv = new HorizontalScrollView(this);
+            hsv.setHorizontalScrollBarEnabled(false);
+            LinearLayout hours = h();
+            hours.setPadding(0, dp(8), 0, dp(8));
+            int nH = Math.min(48, hourly.length());
+            for (int i = 0; i < nH; i++) {
+                JSONObject h = hourly.getJSONObject(i);
+                LinearLayout box = new LinearLayout(this);
+                box.setOrientation(LinearLayout.VERTICAL);
+                box.setGravity(Gravity.CENTER_HORIZONTAL);
+                box.setPadding(dp(8), dp(8), dp(8), dp(8));
+                GradientDrawable tile = new GradientDrawable();
+                tile.setColor(0x59081018);
+                tile.setCornerRadius(dp(14));
+                tile.setStroke(Math.max(1, (int)(getResources().getDisplayMetrics().density)), 0x33FFFFFF);
+                box.setBackground(tile);
+                LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(-2, -2);
+                bp.setMargins(dp(4), 0, dp(4), 0);
+                box.setLayoutParams(bp);
+                box.addView(tv(hour(h.optString("t")), 12, 0xFFB9D3DF));
+                ImageView hi = new ImageView(this);
+                int ir = WeatherData.iconRes(this, h.optString("icon"));
+                if (ir != 0) hi.setImageResource(ir);
+                box.addView(hi, new LinearLayout.LayoutParams(dp(36), dp(36)));
+                box.addView(tv(temp(h.opt("temp_f"), celsius), 16, 0xFFFFFFFF));
+                if (h.optInt("pop") >= 10) box.addView(tv(h.optInt("pop") + "%", 11, 0xFF9FE3F5));
+                if (WeatherData.isSnowy(h.optString("icon"), h.optString("short"))) {
+                    TextView chip = tv("Snow", 11, 0xFF0A3250);
+                    chip.setPadding(dp(8), dp(2), dp(8), dp(2));
+                    GradientDrawable chipBg = new GradientDrawable();
+                    chipBg.setColor(0xE6DCF3FF);
+                    chipBg.setCornerRadius(dp(10));
+                    chip.setBackground(chipBg);
+                    box.addView(chip);
+                }
+                hours.addView(box);
+            }
+            hsv.addView(hours);
+            col.addView(section("Next hours", hsv));
+        }
+
+        // Alerts
+        JSONArray alerts = d.optJSONArray("alerts");
+        if (alerts != null && alerts.length() > 0) {
+            for (int i = 0; i < alerts.length(); i++) {
+                JSONObject a = alerts.getJSONObject(i);
+                MaterialCardView c = card();
+                c.setCardBackgroundColor(0xFF3A1C1C);
+                LinearLayout in = inner();
+                in.addView(oneLine(tv(a.optString("event", "Alert"), 16, 0xFFFFD166)));
+                String hd = a.optString("headline", a.optString("description", ""));
+                TextView body = tv(hd, 14, 0xFFF2F8FB);
+                body.setMaxLines(4);
+                body.setEllipsize(android.text.TextUtils.TruncateAt.END);
+                in.addView(body);
+                c.addView(in);
+                col.addView(c);
+            }
+        }
+
+        // Coldest
+        JSONArray st = d.optJSONArray("stations");
+        if (st != null && st.length() > 0) {
+            java.util.List<JSONObject> list = new java.util.ArrayList<>();
+            for (int i = 0; i < st.length(); i++) {
+                JSONObject s = st.getJSONObject(i);
+                if (s.has("temp_f") && !s.isNull("temp_f")) list.add(s);
+            }
+            java.util.Set<String> homeIds = new java.util.HashSet<>();
+            if (Prefs.p(this).getBoolean("show_home", false)) {
+                JSONObject hs = d.optJSONObject("home_stations");
+                JSONArray ha = hs == null ? null : hs.optJSONArray("stations");
+                java.util.Set<String> have = new java.util.HashSet<>();
+                for (JSONObject s : list) have.add(s.optString("id"));
+                if (ha != null) for (int i = 0; i < ha.length(); i++) {
+                    JSONObject s = ha.optJSONObject(i);
+                    if (s == null || !s.has("temp_f") || s.isNull("temp_f") || have.contains(s.optString("id"))) continue;
+                    list.add(s); homeIds.add(s.optString("id"));
+                }
+            }
+            list.sort((a, b) -> Double.compare(a.optDouble("temp_f"), b.optDouble("temp_f")));
+            LinearLayout listCol = new LinearLayout(this);
+            listCol.setOrientation(LinearLayout.VERTICAL);
+            for (JSONObject s : list) {
+                LinearLayout r = h();
+                r.setPadding(0, dp(4), 0, dp(4));
+                TextView nm = tv(s.optString("name") + (s.optString("community").isEmpty() ? "" : "  · " + s.optString("community"))
+                        + (homeIds.contains(s.optString("id")) ? "  · Citizen (CWOP)" : ""), 14, homeIds.contains(s.optString("id")) ? 0xFFFFD48A : 0xFFF2F8FB);
+                nm.setLayoutParams(new LinearLayout.LayoutParams(0, -2, 1));
+                oneLine(nm);
+                r.addView(nm);
+                TextView tf = tv(String.format(Locale.US, "%.1f°%s", celsius ? (s.getDouble("temp_f")-32)*5/9 : s.getDouble("temp_f"), celsius?"C":"F"), 15, 0xFF5CCFE6);
+                tf.setMinWidth(dp(64));
+                tf.setGravity(Gravity.END);
+                tf.setMaxLines(1);
+                r.addView(tf);
+                listCol.addView(r);
+            }
+            MaterialCardView cold = section("Coldest right now", listCol);
+            cold.setOnClickListener(v -> startActivity(new Intent(this, StationActivity.class)));
+            col.addView(cold);
+        }
+
+        // 7-day: one row per calendar day (day + night paired), aligned High / Low
+        JSONArray daily = d.optJSONArray("daily");
+        if (daily != null && daily.length() > 0) {
+            col.addView(section("7-day forecast", sevenDay(daily, celsius)));
+        }
+
+        // Daylight
+        JSONObject dl = d.optJSONObject("daylight");
+        if (dl != null) {
+            col.addView(section("Daylight", tv("Sunrise " + dl.optString("sunrise") + "  ·  Sunset " + dl.optString("sunset")
+                    + "\nDaylight " + mins(dl.optInt("min", dl.optInt("calc_min")))
+                    + (dl.has("change_min") ? ("  ·  " + Math.abs(dl.optInt("change_min")) + " min " + (dl.optInt("change_min") < 0 ? "less" : "more") + " than yesterday") : ""), 14, 0xFFF2F8FB)));
+        }
+
+        // HDD
+        JSONObject clim = d.optJSONObject("climate");
+        JSONObject today = clim != null ? clim.optJSONObject("today") : null;
+        JSONObject hdd = today != null ? today.optJSONObject("hdd") : null;
+        if (hdd != null) {
+            StringBuilder sb = new StringBuilder("Base 65°F at Fairbanks Intl.\n");
+            JSONObject day = hdd.optJSONObject("day");
+            JSONObject mtd = hdd.optJSONObject("mtd");
+            JSONObject season = hdd.optJSONObject("season");
+            if (day != null) sb.append("Today ").append(num(day)).append("\n");
+            if (mtd != null) sb.append("Month to date ").append(num(mtd)).append("\n");
+            if (season != null) sb.append("Since July 1 ").append(num(season));
+            col.addView(section("Heating degree days", tv(sb.toString(), 14, 0xFFF2F8FB)));
+        }
+
+        // AQ + inversion
+        JSONObject aq = d.optJSONObject("air_quality");
+        if (aq != null) {
+            StringBuilder sb = new StringBuilder();
+            JSONArray sites = aq.optJSONArray("sites");
+            if (sites != null) {
+                for (int i = 0; i < sites.length(); i++) {
+                    JSONObject s = sites.getJSONObject(i);
+                    sb.append(s.optString("name")).append("  AQI ").append(s.opt("aqi")).append(" ").append(s.optString("category")).append("\n");
+                }
+            }
+            JSONObject inv = aq.optJSONObject("inversion");
+            if (inv != null) {
+                sb.append(inv.optString("strength")).append("  ").append(inv.opt("diff_f")).append("°F (3 m ")
+                        .append(inv.opt("t3m_f")).append("° / 23 m ").append(inv.opt("t23m_f")).append("°)");
+            }
+            col.addView(section("Air quality and inversion", tv(sb.toString(), 14, 0xFFF2F8FB)));
+        }
+
+        // Wind chill
+        if (cur.has("wind_chill_f")) {
+            col.addView(section("Wind chill", tv(temp(cur.opt("wind_chill_f"), celsius)
+                    + "  (air " + temp(cur.opt("temp_f"), celsius) + ")", 16, 0xFFF2F8FB)));
+        }
+
+        TextView foot = tv("Sources: National Weather Service and other public feeds listed on the Fairbanks Weather page. Observations are preliminary.", 12, 0xFF8AA8B5);
+        foot.setPadding(0, dp(16), 0, 0);
+        col.addView(foot);
+        TextView by = tv("by Chena Web Works", 12, 0xFF8AA8B5);
+        by.setPadding(0, dp(6), 0, 0);
+        by.setOnClickListener(v -> openChena());
+        col.addView(by);
+    }
+
+    private String num(JSONObject row) {
+        if (row == null || !row.has("observed") || row.isNull("observed")) return "—";
+        String s = String.valueOf(row.opt("observed"));
+        if (row.has("normal") && !row.isNull("normal")) s += "  (normal " + row.opt("normal") + ")";
+        if (row.has("last_year") && !row.isNull("last_year")) s += "  last season " + row.opt("last_year");
+        return s;
+    }
+    private String mins(int m){ return (m/60) + " hr " + (m%60) + " min"; }
+    private String temp(Object v, boolean celsius) {
+        if (v == null || v == JSONObject.NULL) return "—";
+        double f = (v instanceof Number) ? ((Number) v).doubleValue() : Double.parseDouble(String.valueOf(v));
+        double x = celsius ? (f - 32) * 5 / 9 : f;
+        return Math.round(x) + "°";
+    }
+    private String hour(String iso) {
+        try {
+            Date t = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ssXXX", Locale.US).parse(iso);
+            SimpleDateFormat out = new SimpleDateFormat("ha", Locale.US);
+            out.setTimeZone(TimeZone.getTimeZone("America/Anchorage"));
+            return out.format(t).toLowerCase(Locale.US);
+        } catch (Exception e) { return ""; }
+    }
+    private String ak(String iso) {
+        try {
+            Date t = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ssXXX", Locale.US).parse(iso);
+            SimpleDateFormat out = new SimpleDateFormat("h:mm a", Locale.US);
+            out.setTimeZone(TimeZone.getTimeZone("America/Anchorage"));
+            return out.format(t);
+        } catch (Exception e) { return ""; }
+    }
+    private MaterialCardView card() {
+        MaterialCardView c = new MaterialCardView(this);
+        c.setCardBackgroundColor(0xFF0F2A38);
+        c.setRadius(dp(18));
+        c.setCardElevation(0);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
+        lp.bottomMargin = dp(12);
+        c.setLayoutParams(lp);
+        return c;
+    }
+    private LinearLayout inner() {
+        LinearLayout n = new LinearLayout(this);
+        n.setOrientation(LinearLayout.VERTICAL);
+        n.setPadding(dp(14), dp(12), dp(14), dp(12));
+        return n;
+    }
+    private MaterialCardView section(String title, View body) {
+        MaterialCardView c = card();
+        LinearLayout n = inner();
+        n.addView(tv(title, 18, 0xFF5CCFE6));
+        n.addView(body);
+        c.addView(n);
+        return c;
+    }
+    private LinearLayout h() { LinearLayout l = new LinearLayout(this); l.setOrientation(LinearLayout.HORIZONTAL); l.setGravity(Gravity.CENTER_VERTICAL); return l; }
+    private TextView tv(String s, int sp, int color) {
+        TextView t = new TextView(this);
+        t.setText(s);
+        t.setTextSize(sp);
+        t.setTextColor(color);
+        return t;
+    }
+    private int dp(int d){ return Math.round(d * getResources().getDisplayMetrics().density); }
+
+    private TextView oneLine(TextView t) {
+        t.setMaxLines(1);
+        t.setEllipsize(TextUtils.TruncateAt.END);
+        t.setSingleLine(true);
+        return t;
+    }
+
+    private TextView tempCol(String value, int color, boolean bold) {
+        TextView t = tv(value == null || value.isEmpty() ? "—" : value, 16, color);
+        if (bold) t.setTypeface(Typeface.DEFAULT_BOLD);
+        t.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
+        t.setMinWidth(dp(48));
+        t.setWidth(dp(52));
+        t.setMaxLines(1);
+        return t;
+    }
+
+    private String dayLabel(String name, String start) {
+        String n = name == null ? "" : name.trim();
+        String low = n.toLowerCase(Locale.US);
+        if (low.equals("today") || low.equals("this afternoon") || low.equals("this morning")) return "Today";
+        if (low.equals("tonight") || low.equals("this evening") || low.equals("overnight")) return "Tonight";
+        String eee = weekday(start);
+        if (!eee.isEmpty()) return eee;
+        String base = n.replace(" Night", "").replace(" Afternoon", "").replace(" Evening", "");
+        if (base.length() >= 3) return base.substring(0, 3);
+        return n;
+    }
+
+    private String weekday(String iso) {
+        if (iso == null || iso.isEmpty()) return "";
+        try {
+            Date t = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ssXXX", Locale.US).parse(iso);
+            SimpleDateFormat out = new SimpleDateFormat("EEE", Locale.US);
+            out.setTimeZone(TimeZone.getTimeZone("America/Anchorage"));
+            return out.format(t);
+        } catch (Exception e) { return ""; }
+    }
+
+    private View sevenDay(JSONArray daily, boolean celsius) {
+        LinearLayout days = new LinearLayout(this);
+        days.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout head = h();
+        head.setPadding(0, 0, 0, dp(4));
+        TextView spacer = tv("", 12, 0xFF8AA8B5);
+        spacer.setLayoutParams(new LinearLayout.LayoutParams(0, -2, 1));
+        head.addView(spacer);
+        View iconGap = new View(this);
+        LinearLayout.LayoutParams gapLp = new LinearLayout.LayoutParams(dp(36), 1);
+        gapLp.setMargins(dp(6), 0, dp(8), 0);
+        head.addView(iconGap, gapLp);
+        TextView hiH = tv("High", 12, 0xFF8AA8B5);
+        hiH.setGravity(Gravity.END);
+        hiH.setWidth(dp(52));
+        hiH.setMaxLines(1);
+        TextView loH = tv("Low", 12, 0xFF8AA8B5);
+        loH.setGravity(Gravity.END);
+        loH.setWidth(dp(52));
+        loH.setMaxLines(1);
+        head.addView(hiH);
+        head.addView(loH);
+        days.addView(head);
+        int i = 0;
+        while (i < daily.length()) {
+            JSONObject p = daily.optJSONObject(i);
+            if (p == null) { i++; continue; }
+            boolean daytime = p.optBoolean("day", true);
+            JSONObject night = null;
+            if (daytime && i + 1 < daily.length()) {
+                JSONObject nxt = daily.optJSONObject(i + 1);
+                if (nxt != null && !nxt.optBoolean("day", true)) night = nxt;
+            }
+            String label = dayLabel(p.optString("name"), p.optString("start"));
+            String cond = p.optString("short");
+            String icon = p.optString("icon");
+            Double hi = daytime && p.has("temp_f") && !p.isNull("temp_f") ? p.optDouble("temp_f") : null;
+            Double lo;
+            if (night != null && night.has("temp_f") && !night.isNull("temp_f")) lo = night.optDouble("temp_f");
+            else if (!daytime && p.has("temp_f") && !p.isNull("temp_f")) lo = p.optDouble("temp_f");
+            else lo = null;
+            LinearLayout r = h();
+            r.setPadding(0, dp(6), 0, dp(6));
+            r.setGravity(Gravity.CENTER_VERTICAL);
+            LinearLayout lab = new LinearLayout(this);
+            lab.setOrientation(LinearLayout.VERTICAL);
+            lab.setLayoutParams(new LinearLayout.LayoutParams(0, -2, 1));
+            TextView dayTv = tv(label, 16, 0xFFF2F8FB);
+            dayTv.setTypeface(Typeface.DEFAULT_BOLD);
+            oneLine(dayTv);
+            lab.addView(dayTv);
+            if (!cond.isEmpty()) lab.addView(oneLine(tv(cond, 12, 0xFF8AA8B5)));
+            r.addView(lab);
+            ImageView icv = new ImageView(this);
+            int ir = WeatherData.iconRes(this, icon);
+            if (ir != 0) icv.setImageResource(ir);
+            LinearLayout.LayoutParams icLp = new LinearLayout.LayoutParams(dp(36), dp(36));
+            icLp.setMargins(dp(6), 0, dp(8), 0);
+            r.addView(icv, icLp);
+            r.addView(tempCol(hi == null ? "" : temp(hi, celsius), 0xFFFFFFFF, true));
+            r.addView(tempCol(lo == null ? "" : temp(lo, celsius), 0xFFB9D3DF, false));
+            days.addView(r);
+            i += (daytime && night != null) ? 2 : 1;
+        }
+        return days;
+    }
+
+    private View auroraCard(JSONObject d) {
+        JSONObject au = d.optJSONObject("aurora");
+        if (au == null) return null;
+        LinearLayout auCol = new LinearLayout(this);
+        auCol.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout auRow = h();
+        Double kpVal = au.has("kp_now") && !au.isNull("kp_now") ? au.optDouble("kp_now") : null;
+        ImageView dial = new ImageView(this);
+        dial.setImageBitmap(KpDial.draw(kpVal, dp(96)));
+        auRow.addView(dial, new LinearLayout.LayoutParams(dp(88), dp(88)));
+        LinearLayout auTxt = new LinearLayout(this);
+        auTxt.setOrientation(LinearLayout.VERTICAL);
+        auTxt.setPadding(dp(12), 0, 0, 0);
+        String chance = au.optString("chance", "");
+        if (chance.isEmpty()) chance = KpDial.chance(kpVal) == null ? "" : KpDial.chance(kpVal);
+        String chanceLine = chance.isEmpty() ? ("Kp " + KpDial.fmt(kpVal)) : (chance + " viewing");
+        TextView chTv = tv(chanceLine, 20, KpDial.chanceColor(chance.isEmpty() ? null : chance));
+        chTv.setTypeface(Typeface.DEFAULT_BOLD);
+        oneLine(chTv);
+        auTxt.addView(chTv);
+        String outlook = au.optString("outlook", "");
+        if (!outlook.isEmpty()) auTxt.addView(oneLine(tv(outlook + "  ·  now " + KpDial.fmt(kpVal), 14, 0xFFD8E8F2)));
+        else auTxt.addView(tv("Kp " + KpDial.fmt(kpVal), 16, 0xFFE8F7FF));
+        if (au.has("ovation_prob") && !au.isNull("ovation_prob"))
+            auTxt.addView(oneLine(tv(au.optInt("ovation_prob") + "% chance overhead (OVATION)", 13, 0xFFB9D3DF)));
+        auRow.addView(auTxt, new LinearLayout.LayoutParams(0, -2, 1));
+        auCol.addView(auRow);
+        JSONArray pers = au.optJSONArray("periods");
+        if (pers != null && pers.length() > 0) {
+            LinearLayout prow = h();
+            prow.setPadding(0, dp(8), 0, 0);
+            for (int i = 0; i < Math.min(6, pers.length()); i++) {
+                JSONObject pr = pers.optJSONObject(i);
+                if (pr == null) continue;
+                String lab = pr.optString("t_ak");
+                if (pr.has("kp") && !pr.isNull("kp")) lab += "\n" + KpDial.fmt(pr.optDouble("kp"));
+                TextView pt = tv(lab, 12, KpDial.bandColor(pr.optDouble("kp", 0)));
+                pt.setGravity(Gravity.CENTER);
+                pt.setTypeface(Typeface.DEFAULT_BOLD);
+                prow.addView(pt, new LinearLayout.LayoutParams(0, -2, 1));
+            }
+            auCol.addView(prow);
+        }
+        auCol.addView(tv("Fairbanks sits under the auroral oval, so Kp 2–3 is often enough on a dark, clear night. Source: NOAA SWPC.", 12, 0xFF8AA8B5));
+        return section("Aurora forecast", auCol);
+    }
+    private void openChena() {
+        try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://chenawebworks.com"))); }
+        catch (Exception ignored) {}
+    }
+
+    private void showAbout() {
+        new AlertDialog.Builder(this)
+                .setTitle("Fairbanks Weather")
+                .setMessage("Version 1.3.1\nby Chena Web Works\n\nData from the National Weather Service and other public sources listed on the Fairbanks Weather page. Observations are preliminary.")
+                .setPositiveButton("OK", null)
+                .setNeutralButton("Chena Web Works", (d, w) -> openChena())
+                .show();
+    }
+}

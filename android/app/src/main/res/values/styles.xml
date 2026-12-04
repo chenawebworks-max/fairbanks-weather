@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="AppTheme" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="android:windowBackground">@color/night</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:windowDrawsSystemBarBackgrounds">true</item>
+        <item name="android:navigationBarColor">@color/night</item>
+        <item name="colorPrimary">#5CCFE6</item>
+        <item name="colorPrimaryContainer">#0F2A38</item>
+        <item name="android:colorBackground">#0A1016</item>
+    </style>
+</resources>

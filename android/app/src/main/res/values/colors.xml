@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="night">#0A1016</color>
+    <color name="text">#F2F8FB</color>
+    <color name="muted">#B9D3DF</color>
+    <color name="pop">#9FE3F5</color>
+    <color name="ic_bg">#0F2A38</color>
+    <color name="temp_cold">#7EC8FF</color>
+</resources>

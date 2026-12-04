@@ -1,0 +1,41 @@
+# Fairbanks Weather: static page + JSON written by the generator (refresh.py).
+# Short cache + stale-while-revalidate so frequent visits stay fast; ETag/Last-Modified stay on (Apache default).
+Options -Indexes
+DirectoryIndex index.html
+
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html application/json text/css text/javascript application/javascript image/svg+xml
+</IfModule>
+
+<IfModule mod_expires.c>
+  ExpiresActive Off
+</IfModule>
+
+<IfModule mod_headers.c>
+  <FilesMatch "\.(html)$">
+    Header set Cache-Control "public, max-age=60, stale-while-revalidate=300"
+  </FilesMatch>
+  <FilesMatch "^(widget|data)\.json$">
+    Header set Cache-Control "public, max-age=30, stale-while-revalidate=120"
+    Header set Access-Control-Allow-Origin "*"
+    Header set Access-Control-Allow-Headers "If-None-Match, If-Modified-Since"
+    Header set Access-Control-Expose-Headers "ETag, Last-Modified"
+  </FilesMatch>
+  <FilesMatch "\.(jpg|jpeg|png|webp)$">
+    Header set Cache-Control "public, max-age=300, stale-while-revalidate=600"
+  </FilesMatch>
+  <FilesMatch "\.(svg)$">
+    Header set Cache-Control "public, max-age=86400"
+  </FilesMatch>
+</IfModule>
+
+# PWA app shell (under /fairbanks-weather/app/)
+<IfModule mod_headers.c>
+  <FilesMatch "^sw\.js$">
+    Header set Cache-Control "public, max-age=60, stale-while-revalidate=120"
+  </FilesMatch>
+  <FilesMatch "\.(webmanifest)$">
+    Header set Cache-Control "public, max-age=300, stale-while-revalidate=600"
+    Header set Content-Type "application/manifest+json"
+  </FilesMatch>
+</IfModule>

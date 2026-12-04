@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Fairbanks Weather</string>
+    <string name="widget_label">Fairbanks Weather</string>
+    <string name="widget_label_small">Fairbanks Weather (small)</string>
+    <string name="widget_label_medium">Fairbanks Weather (medium)</string>
+    <string name="widget_label_large">Fairbanks Weather (large)</string>
+    <string name="widget_label_thin">Fairbanks Weather (4x1)</string>
+    <string name="widget_desc">Current temperature, conditions and the next few hours from the nearest or chosen station. Tap to open the app, or tap refresh on the widget.</string>
+    <string name="widget_desc_thin">Temperature, conditions, and today\'s high and low in a single row. Tap to open the app, or tap refresh on the widget.</string>
+</resources>

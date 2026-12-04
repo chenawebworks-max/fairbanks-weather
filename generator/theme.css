@@ -1,0 +1,126 @@
+/* Modern weather-app theme. Follows prefers-color-scheme. */
+:root{
+  --bg:#e7eef6;
+  --bg-grad:linear-gradient(180deg,#d7e6f6 0%,#eef3f8 42%,#f6f7f9 100%);
+  --card:rgba(255,255,255,.78);
+  --ink:#12202c;
+  --mut:#5c6b78;
+  --line:rgba(18,32,44,.08);
+  --track:rgba(18,32,44,.08);
+  --accent:#1f7ea8;
+  --accent-2:#e0a100;
+  --hero-bg:linear-gradient(180deg,#6ea4dc 0%,#8fbce8 48%,#c5ddf3 100%);
+  --hero-ink:#0c1c2c;
+  --hero-mut:rgba(12,28,44,.72);
+  --shadow:0 8px 28px rgba(18,40,70,.08);
+  --r:22px;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#070b12;
+    --bg-grad:linear-gradient(180deg,#0b1424 0%,#070b12 55%,#05080e 100%);
+    --card:rgba(18,28,42,.82);
+    --ink:#f3f6fa;
+    --mut:#a7b6c5;
+    --line:rgba(255,255,255,.08);
+    --track:rgba(255,255,255,.1);
+    --accent:#6fd0ea;
+    --accent-2:#ffc857;
+    --hero-bg:linear-gradient(180deg,#16345c 0%,#10243d 55%,#0c1a2c 100%);
+    --hero-ink:#f7fbff;
+    --hero-mut:rgba(226,238,248,.78);
+    --shadow:0 10px 30px rgba(0,0,0,.28);
+  }
+}
+html{color-scheme:light dark}
+body{background:var(--bg-grad);color:var(--ink)}
+a{color:var(--accent)}
+.top{background:transparent;color:var(--ink)}
+.top .in{padding:16px 18px 4px}
+.brand,.top nav a{color:var(--ink)}
+.top nav a:hover{color:var(--accent)}
+main{max-width:1080px;padding:8px 16px 28px}
+h2{font-size:1.05rem;font-weight:650;letter-spacing:.01em;margin:0 0 12px}
+.card,.area{background:var(--card);border:0;border-radius:var(--r);padding:18px;box-shadow:var(--shadow);backdrop-filter:saturate(1.2) blur(16px)}
+section{margin:0}
+.grid{gap:16px}
+/* hero */
+.hero{
+  color:var(--hero-ink);
+  background:var(--hero-bg);
+  border-radius:28px;
+  padding:22px 16px 8px;
+  text-align:center;
+  box-shadow:var(--shadow);
+  margin:8px 0 16px;
+}
+.hero h1{font-size:1.7rem;font-weight:600;margin:0;letter-spacing:-.02em;line-height:1.15}
+.hero-sub{margin:2px 0 0;color:var(--hero-mut);font-size:.92rem}
+.hero-main{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:6px}
+.hero-icon svg.wx{width:64px;height:64px}
+.hero .big{font-size:5.4rem;font-weight:250;line-height:.95;letter-spacing:-4px;font-variant-numeric:tabular-nums}
+.hero .cond{font-size:1.25rem;font-weight:600;margin-top:2px}
+.hero .hilo{margin-top:4px;font-size:1.05rem;font-variant-numeric:tabular-nums;display:flex;justify-content:center;gap:14px}
+.hero .meta{display:flex;flex-wrap:wrap;gap:4px 18px;justify-content:center;color:var(--hero-mut);margin-top:8px}
+.hero .meta b{color:var(--hero-ink)}
+.hero .hourly{border-top:1px solid rgba(255,255,255,.22);margin-top:14px;padding:12px 4px 8px}
+.hero .hourly .t{color:var(--hero-mut)}
+.hero .upd{color:var(--hero-mut);text-align:center;padding:0 8px 12px}
+@media (prefers-color-scheme: light){
+  .hero .hourly{border-top-color:rgba(12,28,44,.12)}
+}
+@media(max-width:560px){
+  .hero .big{font-size:4.4rem}
+  .hero-icon svg.wx{width:52px;height:52px}
+}
+/* banner */
+.appban{background:var(--card);border:0;box-shadow:var(--shadow);color:var(--ink)}
+.appban .hint{color:var(--mut)}
+/* jumps */
+.jump{padding:2px 0 14px;gap:8px}
+.jump a{background:var(--card);border:0;color:var(--ink);box-shadow:none}
+/* lists */
+.coldest li{background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:10px 2px}
+.coldest li:first-child{background:transparent;border-color:var(--line)}
+.coldest .tf{color:var(--accent)}
+.areas{gap:16px}
+.area{padding:16px}
+table th,table td{border-top-color:var(--line)}
+.days .d{border-top-color:var(--line)}
+.muted{color:var(--mut)}
+details summary{color:var(--accent)}
+/* aurora: tasteful color, no dial */
+.aurora{
+  color:#f4f8ff;
+  background:
+    radial-gradient(90% 80% at 10% 0%,rgba(70,230,170,.28),transparent 55%),
+    radial-gradient(80% 70% at 90% 10%,rgba(150,90,255,.26),transparent 50%),
+    linear-gradient(180deg,#07101c 0%,#0c1830 60%,#0a1624 100%);
+  border:0;
+}
+.aurora h2,.aurora .kp,.aurora .lab{color:#f7fbff}
+.aurora .muted,.aurora .muted a,.aurora details summary{color:#c9d7ea}
+.aurora a{color:#9fe3f5}
+.aurora-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.aurora .kp{font-size:2.6rem;font-weight:650;letter-spacing:-1px;line-height:1;font-variant-numeric:tabular-nums}
+.aurora .lab{font-weight:600;margin-top:2px}
+.aurora .badge{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.1);border-radius:999px;padding:6px 12px;font-weight:650}
+.aurora table{color:#eef7ff}
+.aurora th,.aurora td{border-bottom-color:rgba(255,255,255,.12)}
+.kp-row{display:flex;gap:4px;align-items:flex-end;min-height:78px;overflow-x:auto;margin-top:8px}
+.kp-row .b{flex:1 0 28px;min-width:28px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
+.kp-row .col{width:100%;border-radius:7px 7px 3px 3px}
+.kp-row .bv{font-size:.75rem;font-weight:700}
+.kp-row .bt{font-size:.66rem;opacity:.85}
+/* cams */
+.cam{border-radius:18px}
+.foot{background:transparent;color:var(--mut)}
+.foot a{color:var(--ink)}
+
+/* keep the hourly strip inside the hero card */
+.hero{align-items:stretch}
+.hero .hourly{width:100%;max-width:100%;box-sizing:border-box;min-width:0}
+.hero .hourly .h{flex:0 0 68px;text-align:center}
+
+/* cam cards are always dark: use a light link color for contrast */
+.cam a{color:#8fdcf2}

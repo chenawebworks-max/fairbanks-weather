@@ -1,0 +1,37 @@
+# Signing and secrets
+*.jks
+*.keystore
+*.p12
+*.pass
+keystore.properties
+local.properties
+.env
+*.pem
+id_rsa
+id_ed25519
+
+# Android build
+.gradle/
+build/
+*.apk
+*.aab
+*.ap_
+*.dex
+captures/
+.cxx/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.DS_Store
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Generator output and local renders
+/out/
+/renders/
