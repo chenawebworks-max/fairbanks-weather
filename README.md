@@ -47,23 +47,25 @@ Live site: [akadventure.net/fairbanks-weather](https://akadventure.net/fairbanks
 
 ### Android
 
-Install the signed APK from the latest GitHub Release (v1.3.1):
+Install the signed APK from the latest GitHub Release (v1.3.2):
 
-- [fairbanks-weather-1.3.1.apk](https://github.com/chenawebworks-max/fairbanks-weather/releases/download/v1.3.1/fairbanks-weather-1.3.1.apk)
+- [fairbanks-weather-1.3.2.apk](https://github.com/chenawebworks-max/fairbanks-weather/releases/download/v1.3.2/fairbanks-weather-1.3.2.apk)
 - Mirror: [akadventure.net/apps/fairbanks-weather.apk](https://akadventure.net/apps/fairbanks-weather.apk)
-- Release page: [v1.3.1](https://github.com/chenawebworks-max/fairbanks-weather/releases/tag/v1.3.1)
+- Release page: [v1.3.2](https://github.com/chenawebworks-max/fairbanks-weather/releases/tag/v1.3.2)
 
-**SHA-256** of `fairbanks-weather-1.3.1.apk`:
+**SHA-256** of `fairbanks-weather-1.3.2.apk`:
 
 ```
-c0de8b7ffb9450ef58874f9eaa7629322356f4aa9c6446b984f90a362765ffd8
+d381f0263457bec092a133ba06e166d1a3b827bd6ed516ca66e8cf01b15be36f
 ```
 
 **Signing certificate SHA-256:**
 
 ```
-9ad94fa536f1d4f60b9627a149b5339be58cc03996bab59e4b4f6a4e565e365b
+4793a611cfa51303a2cd035206aa844be175a6261b7c4ead2855c34b134f0cb8
 ```
+
+> **Updating from 1.3.1 or earlier: uninstall the old app first.** Versions 1.1 through 1.3.1 have a bug that can make widgets request weather data over and over. 1.3.2 fixes it, but it is signed with a new certificate, so Android won't install it over an older version. Uninstall Fairbanks Weather, install 1.3.2, then add your widgets again.
 
 #### Sideload steps
 
@@ -72,7 +74,7 @@ c0de8b7ffb9450ef58874f9eaa7629322356f4aa9c6446b984f90a362765ffd8
 3. Confirm the install, then open Fairbanks Weather.
 4. To add a widget, long-press the home screen, choose Widgets, and pick a Fairbanks Weather size: small, medium, large, or 4×1.
 
-The app is not listed on Google Play. It is signed with a consistent upload certificate so updates can replace the same install.
+The app is not listed on Google Play. From 1.3.2 on, it is signed with the certificate above so future updates install over it.
 
 ### iPhone
 

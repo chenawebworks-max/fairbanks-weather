@@ -16,7 +16,7 @@ DirectoryIndex index.html
     Header set Cache-Control "public, max-age=60, stale-while-revalidate=300"
   </FilesMatch>
   <FilesMatch "^(widget|data)\.json$">
-    Header set Cache-Control "public, max-age=30, stale-while-revalidate=120"
+    Header set Cache-Control "public, max-age=600, stale-while-revalidate=600"
     Header set Access-Control-Allow-Origin "*"
     Header set Access-Control-Allow-Headers "If-None-Match, If-Modified-Since"
     Header set Access-Control-Expose-Headers "ETag, Last-Modified"

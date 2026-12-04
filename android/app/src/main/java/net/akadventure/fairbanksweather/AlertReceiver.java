@@ -59,7 +59,7 @@ public class AlertReceiver extends BroadcastReceiver {
             Intent i = new Intent(ctx, AlertReceiver.class);
             i.setAction(ACTION);
             PendingIntent pi = PendingIntent.getBroadcast(ctx, 11, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-            long iv = Math.max(15, Prefs.refreshMin(ctx)) * 60_000L;
+            long iv = Math.max(30, Prefs.refreshMin(ctx)) * 60_000L;
             am.setInexactRepeating(AlarmManager.RTC, System.currentTimeMillis() + iv, iv, pi);
         } catch (Throwable ignored) {}
     }

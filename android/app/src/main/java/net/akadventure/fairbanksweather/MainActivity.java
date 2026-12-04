@@ -49,7 +49,7 @@ public class MainActivity extends AppCompatActivity {
         bar.setOnMenuItemClickListener(item -> {
             if (item.getItemId() == R.id.action_settings) { startActivity(new Intent(this, SettingsActivity.class)); return true; }
             if (item.getItemId() == R.id.action_stations) { startActivity(new Intent(this, StationActivity.class)); return true; }
-            if (item.getItemId() == R.id.action_refresh) { refresh(); return true; }
+            if (item.getItemId() == R.id.action_refresh) { refresh(true); return true; }
             if (item.getItemId() == R.id.action_about) { showAbout(); return true; }
             return false;
         });
@@ -61,14 +61,14 @@ public class MainActivity extends AppCompatActivity {
         col.setPadding(dp(16), dp(8), dp(16), dp(32));
         sc.addView(col);
         swipe.addView(sc);
-        swipe.setOnRefreshListener(this::refresh);
+        swipe.setOnRefreshListener(() -> refresh(true));
         root.addView(swipe, new LinearLayout.LayoutParams(-1, 0, 1));
         setContentView(root);
         SysBars.attach(this, root);
         maybePerms();
         AlertReceiver.schedule(this);
         renderFromCache();
-        refresh();
+        refresh(false);
     }
 
     @Override protected void onResume() {
@@ -89,13 +89,12 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
-    private void refresh() {
+    private void refresh(boolean manual) {
         swipe.setRefreshing(true);
+        final android.content.Context app = getApplicationContext();
         new Thread(() -> {
-            try {
-                WeatherData.fetch(this);
-                WeatherWidgetProvider.refreshAsync(this);
-            } catch (Exception ignored) {}
+            try { WeatherData.fetch(app, manual); } catch (Exception ignored) {}
+            try { WeatherWidgetProvider.redrawAll(app); } catch (Throwable ignored) {}
             runOnUiThread(() -> { swipe.setRefreshing(false); renderFromCache(); });
         }).start();
     }
@@ -566,7 +565,7 @@ public class MainActivity extends AppCompatActivity {
     private void showAbout() {
         new AlertDialog.Builder(this)
                 .setTitle("Fairbanks Weather")
-                .setMessage("Version 1.3.1\nby Chena Web Works\n\nData from the National Weather Service and other public sources listed on the Fairbanks Weather page. Observations are preliminary.")
+                .setMessage("Version 1.3.2\nby Chena Web Works\n\nData from the National Weather Service and other public sources listed on the Fairbanks Weather page. Observations are preliminary.")
                 .setPositiveButton("OK", null)
                 .setNeutralButton("Chena Web Works", (d, w) -> openChena())
                 .show();

@@ -111,40 +111,99 @@ public class WeatherData {
         return d;
     }
 
-    /** Conditional GET. Returns cached data on 304 or if the network fails and a cache exists. */
-    public static WeatherData fetch(Context ctx) throws Exception {
-        SharedPreferences p = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+    // ---- Shared, rate-limited fetcher (v1.3.2) ----
+    // Every caller (widgets, app, alerts) goes through fetch(). Network is touched at most once per
+    // FRESH_MS automatically, at most once per MANUAL_MIN_MS on manual refresh, and failures back off
+    // exponentially from 5 minutes. A single-flight lock means concurrent callers share one request.
+    static final long FRESH_MS = 15 * 60_000L;
+    static final long MANUAL_MIN_MS = 60_000L;
+    static final long BACKOFF_BASE_MS = 5 * 60_000L;
+    static final long BACKOFF_MAX_MS = 6 * 60 * 60_000L;
+    private static final Object LOCK = new Object();
+    private static long memLastAttempt = 0, memLastSuccess = 0;
+
+    public static WeatherData fetch(Context ctx) throws Exception { return fetch(ctx, false); }
+
+    /** Returns fresh or cached data. Never loops, never retries immediately. */
+    public static WeatherData fetch(Context ctx, boolean manual) throws Exception {
+        synchronized (LOCK) {
+            SharedPreferences p = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+            long now = System.currentTimeMillis();
+            long lastOk = Math.max(memLastSuccess, p.getLong("fetched", 0));
+            long lastTry = Math.max(memLastAttempt, p.getLong("last_attempt", 0));
+            int fails = p.getInt("fail_count", 0);
+            // Clock went backwards: treat stamps as just now rather than allowing a burst.
+            if (lastTry > now) lastTry = now;
+            if (lastOk > now) lastOk = now;
+            boolean allowed;
+            if (manual) {
+                allowed = now - lastTry >= MANUAL_MIN_MS;
+            } else {
+                allowed = now - lastOk >= FRESH_MS && now - lastTry >= MANUAL_MIN_MS;
+                if (allowed && fails > 0) {
+                    long wait = Math.min(BACKOFF_MAX_MS, BACKOFF_BASE_MS << Math.min(fails - 1, 10));
+                    allowed = now - lastTry >= wait;
+                }
+            }
+            if (!allowed) {
+                WeatherData d = fromCache(ctx);
+                if (d != null) return d;
+                throw new Exception("rate-limited; no cache yet");
+            }
+            memLastAttempt = now;
+            p.edit().putLong("last_attempt", now).commit();
+            try {
+                WeatherData d = network(ctx, p);
+                memLastSuccess = System.currentTimeMillis();
+                p.edit().putInt("fail_count", 0).putLong("fetched", memLastSuccess).apply();
+                return d;
+            } catch (Exception e) {
+                p.edit().putInt("fail_count", Math.min(fails + 1, 20)).apply();
+                WeatherData d = fromCache(ctx);
+                if (d != null) return d;
+                throw e;
+            }
+        }
+    }
+
+    /** One conditional GET of data.json. */
+    private static WeatherData network(Context ctx, SharedPreferences p) throws Exception {
         String etag = p.getString("etag", null);
         HttpURLConnection c = (HttpURLConnection) new URL(URL_DATA).openConnection();
-        c.setConnectTimeout(15000);
-        c.setReadTimeout(20000);
-        c.setRequestProperty("User-Agent", "FairbanksWeather/1.3.1 (https://akadventure.net/fairbanks-weather/)");
-        c.setRequestProperty("Accept", "application/json");
-        if (etag != null) c.setRequestProperty("If-None-Match", etag);
-        c.setInstanceFollowRedirects(true);
-        int code = c.getResponseCode();
-        if (code == 304) {
-            WeatherData d = fromCache(ctx);
-            if (d != null) return d;
-        }
-        if (code != 200) throw new Exception("HTTP " + code);
-        InputStream in = c.getInputStream();
-        ByteArrayOutputStream bos = new ByteArrayOutputStream();
-        byte[] buf = new byte[4096];
-        int n;
-        while ((n = in.read(buf)) > 0) bos.write(buf, 0, n);
-        in.close();
-        String raw = bos.toString("UTF-8");
-        SharedPreferences.Editor ed = p.edit().putString("json", raw).putLong("fetched", System.currentTimeMillis());
-        String next = c.getHeaderField("ETag");
-        if (next != null) ed.putString("etag", next);
-        // also keep a compact widget cache
         try {
-            JSONObject j = new JSONObject(raw);
-            if (j.has("widget")) ed.putString("widget", j.getJSONObject("widget").toString());
-        } catch (Exception ignored) {}
-        ed.apply();
-        return parse(raw);
+            c.setConnectTimeout(15000);
+            c.setReadTimeout(20000);
+            c.setUseCaches(false);
+            c.setRequestProperty("User-Agent", "FairbanksWeather/1.3.2 (https://akadventure.net/fairbanks-weather/)");
+            c.setRequestProperty("Accept", "application/json");
+            if (etag != null) c.setRequestProperty("If-None-Match", etag);
+            c.setInstanceFollowRedirects(true);
+            int code = c.getResponseCode();
+            if (code == 304) {
+                WeatherData d = fromCache(ctx);
+                if (d != null) return d;
+            }
+            if (code != 200) throw new Exception("HTTP " + code);
+            InputStream in = c.getInputStream();
+            ByteArrayOutputStream bos = new ByteArrayOutputStream();
+            byte[] buf = new byte[4096];
+            int n;
+            while ((n = in.read(buf)) > 0) bos.write(buf, 0, n);
+            in.close();
+            String raw = bos.toString("UTF-8");
+            WeatherData parsed = parse(raw);
+            SharedPreferences.Editor ed = p.edit().putString("json", raw);
+            String next = c.getHeaderField("ETag");
+            if (next != null) ed.putString("etag", next);
+            try {
+                JSONObject j = new JSONObject(raw);
+                if (j.has("widget")) ed.putString("widget", j.getJSONObject("widget").toString());
+            } catch (Exception ignored) {}
+            ed.apply();
+            return parsed;
+        } finally {
+            c.disconnect();
+        }
     }
 
     public static String deg(Double v) {

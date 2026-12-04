@@ -149,7 +149,9 @@ html.wx-standalone .appban,html.wx-app-off .appban{display:none}
 
 JS = r"""
 (function(){
+  var lastRef=Date.now();
   function refresh(){
+    if(Date.now()-lastRef<5*60*1000) return; lastRef=Date.now();
     fetch('data.json',{cache:'no-cache'}).then(function(r){return r.json()}).then(function(d){
       var g=document.querySelector('meta[name="wx-generated"]');
       if(g && d.generated && g.content!==d.generated){ location.reload(); }
@@ -697,7 +699,7 @@ def render_page(d):
 <span class="hint alt">On iPhone, open the app in Safari and add it to your Home Screen. On Android, download the app for home-screen widgets.</span></div>
 <a class="dl apk" href="https://akadventure.net/apps/fairbanks-weather.apk" rel="nofollow" download>Download</a>
 <a class="dl ios" href="https://akadventure.net/fairbanks-weather/app/">Open app</a>
-<a class="gh" href="https://github.com/chenawebworks-max/fairbanks-weather">GitHub</a>
+<a class="gh" href="https://github.com/chenawebworks-max/fairbanks-weather/releases/tag/v1.3.2">GitHub v1.3.2</a>
 <button type="button" class="x" id="appban-x" aria-label="Dismiss">&times;</button>
 </aside>
 {body}

@@ -249,13 +249,26 @@ JS = r"""
     var sec=$('aurora');
     if(sec && au.chance) sec.className='card aurora '+(au.chance||'').toLowerCase();
   }
-  function poll(){
-    fetch(DATA_URL,{cache:'no-store',credentials:'same-origin'}).then(function(r){ if(!r.ok) throw new Error('http'); return r.json(); }).then(function(d){
+  // Polling guard (v1.3.2): auto polls at most every 15 min, manual at most once a minute,
+  // failures back off from 5 min (5, 10, 20 ... capped at 6 h). Never retries immediately.
+  var lastTry=0, lastOk=0, fails=0, inFlight=false;
+  function poll(manual){
+    var now=Date.now();
+    if(inFlight) return;
+    if(now-lastTry<60000) return;
+    if(!manual){
+      if(now-lastOk<15*60000) return;
+      if(fails>0 && now-lastTry<Math.min(6*3600000, 5*60000*Math.pow(2,fails-1))) return;
+    }
+    inFlight=true; lastTry=now;
+    fetch(DATA_URL,{cache:'no-cache',credentials:'same-origin'}).then(function(r){ if(!r.ok) throw new Error('http'); return r.json(); }).then(function(d){
+      lastOk=Date.now(); fails=0;
       try{ localStorage.setItem('fbxw-last-data', JSON.stringify(d)); }catch(e){}
       apply(d, false);
     }).catch(function(){
+      fails=Math.min(fails+1,10);
       try{ var raw=localStorage.getItem('fbxw-last-data'); if(raw) apply(JSON.parse(raw), true); else document.body.classList.add('is-offline'); }catch(e){ document.body.classList.add('is-offline'); }
-    });
+    }).then(function(){ inFlight=false; });
   }
   var hs=document.getElementById('home-toggle');
   if(hs){
@@ -269,14 +282,15 @@ JS = r"""
   if('serviceWorker' in navigator){
     navigator.serviceWorker.register('./sw.js').catch(function(){});
   }
-  document.getElementById('refresh').addEventListener('click', function(){ poll(); });
-  document.addEventListener('visibilitychange', function(){ if(!document.hidden) poll(); });
-  setInterval(poll, 10*60*1000);
+  document.getElementById('refresh').addEventListener('click', function(){ poll(true); });
+  document.addEventListener('visibilitychange', function(){ if(!document.hidden) poll(false); });
+  lastOk=Date.now();
+  setInterval(function(){ poll(false); }, 15*60*1000);
 })();
 """
 
 SW = r"""
-const CACHE='fbxw-app-v1.3.1';
+const CACHE='fbxw-app-v1.3.2';
 const SHELL=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./apple-touch-icon.png'];
 self.addEventListener('install', event=>{
   event.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()));

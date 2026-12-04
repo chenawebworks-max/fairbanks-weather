@@ -43,22 +43,29 @@ public class WeatherWidgetProvider extends AppWidgetProvider {
         String a = intent != null ? intent.getAction() : null;
         if (ACTION_REFRESH.equals(a) || ACTION_TICK.equals(a) || Intent.ACTION_BOOT_COMPLETED.equals(a)) {
             try {
-                AppWidgetManager mgr = AppWidgetManager.getInstance(ctx);
-                for (Class<?> cls : new Class<?>[]{WidgetSmallProvider.class, WidgetMediumProvider.class, WidgetLargeProvider.class, WidgetThinProvider.class}) {
-                    int[] ids = mgr.getAppWidgetIds(new ComponentName(ctx, cls));
-                    if (ids != null && ids.length > 0) {
-                        for (int id : ids) {
-                            try { updateOne(ctx, mgr, id, layoutFor(cls)); } catch (Throwable t) { fallback(ctx, mgr, id); }
-                        }
-                    }
-                }
-                refreshAsync(ctx);
+                redrawAll(ctx);
+                refreshAsync(ctx, ACTION_REFRESH.equals(a));
                 schedule(ctx);
             } catch (Throwable ignored) {}
         }
     }
 
-    private int layoutFor(Class<?> cls) {
+    /** Redraw every placed widget from cache. Never fetches, never broadcasts. */
+    static void redrawAll(Context ctx) {
+        AppWidgetManager mgr = AppWidgetManager.getInstance(ctx);
+        WeatherWidgetProvider w = new WeatherWidgetProvider();
+        for (Class<?> cls : new Class<?>[]{WidgetSmallProvider.class, WidgetMediumProvider.class, WidgetLargeProvider.class, WidgetThinProvider.class}) {
+            try {
+                int[] ids = mgr.getAppWidgetIds(new ComponentName(ctx, cls));
+                if (ids == null) continue;
+                for (int id : ids) {
+                    try { w.updateOne(ctx, mgr, id, w.layoutFor(cls), cls); } catch (Throwable t) { w.fallback(ctx, mgr, id); }
+                }
+            } catch (Throwable ignored) {}
+        }
+    }
+
+    int layoutFor(Class<?> cls) {
         if (cls == WidgetSmallProvider.class) return R.layout.widget_small;
         if (cls == WidgetLargeProvider.class) return R.layout.widget_large;
         if (cls == WidgetThinProvider.class) return R.layout.widget_thin;
@@ -66,10 +73,10 @@ public class WeatherWidgetProvider extends AppWidgetProvider {
     }
 
     private void updateOne(Context ctx, AppWidgetManager mgr, int id) {
-        updateOne(ctx, mgr, id, layoutRes());
+        updateOne(ctx, mgr, id, layoutRes(), getClass());
     }
 
-    private void updateOne(Context ctx, AppWidgetManager mgr, int id, int layout) {
+    private void updateOne(Context ctx, AppWidgetManager mgr, int id, int layout, Class<?> cls) {
         try {
             RemoteViews rv = new RemoteViews(ctx.getPackageName(), layout);
             bind(ctx, rv, layout);
@@ -78,7 +85,7 @@ public class WeatherWidgetProvider extends AppWidgetProvider {
             rv.setOnClickPendingIntent(R.id.root,
                     PendingIntent.getActivity(ctx, id, open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
             try {
-                Intent ref = new Intent(ctx, getClass());
+                Intent ref = new Intent(ctx, cls);
                 ref.setAction(ACTION_REFRESH);
                 rv.setOnClickPendingIntent(R.id.btn_refresh,
                         PendingIntent.getBroadcast(ctx, 1000 + id, ref, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
@@ -89,7 +96,7 @@ public class WeatherWidgetProvider extends AppWidgetProvider {
         }
     }
 
-    private void fallback(Context ctx, AppWidgetManager mgr, int id) {
+    void fallback(Context ctx, AppWidgetManager mgr, int id) {
         try {
             RemoteViews rv = new RemoteViews(ctx.getPackageName(), R.layout.widget_fallback);
             Intent open = new Intent(ctx, MainActivity.class);
@@ -240,33 +247,35 @@ public class WeatherWidgetProvider extends AppWidgetProvider {
         }
     }
 
-    public static void refreshAsync(Context ctx) {
+    private static final java.util.concurrent.atomic.AtomicBoolean IN_FLIGHT = new java.util.concurrent.atomic.AtomicBoolean(false);
+
+    public static void refreshAsync(Context ctx) { refreshAsync(ctx, false); }
+
+    /** Single-flight background refresh. The gated fetcher decides whether the network is touched;
+     *  afterwards widgets are redrawn directly (no ACTION_APPWIDGET_UPDATE broadcast, which in
+     *  v1.1-1.3.1 re-entered onUpdate and looped). */
+    public static void refreshAsync(Context ctx, boolean manual) {
         final Context app = ctx.getApplicationContext();
+        if (!IN_FLIGHT.compareAndSet(false, true)) return;
         new Thread(() -> {
             try {
-                WeatherData.fetch(app);
-                AppWidgetManager mgr = AppWidgetManager.getInstance(app);
-                for (Class<?> cls : new Class<?>[]{WidgetSmallProvider.class, WidgetMediumProvider.class, WidgetLargeProvider.class, WidgetThinProvider.class}) {
-                    int[] ids = mgr.getAppWidgetIds(new ComponentName(app, cls));
-                    if (ids == null) continue;
-                    Intent i = new Intent(app, cls);
-                    i.setAction(AppWidgetManager.ACTION_APPWIDGET_UPDATE);
-                    i.putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, ids);
-                    app.sendBroadcast(i);
-                }
-            } catch (Throwable ignored) {}
+                WeatherData.fetch(app, manual);
+            } catch (Throwable ignored) {
+            } finally {
+                IN_FLIGHT.set(false);
+            }
+            try { redrawAll(app); } catch (Throwable ignored) {}
         }, "wx-refresh").start();
     }
 
+    /** Periodic updates come from updatePeriodMillis (30 min). Cancel the TICK alarm older builds set. */
     static void schedule(Context ctx) {
         try {
             AlarmManager am = (AlarmManager) ctx.getSystemService(Context.ALARM_SERVICE);
             Intent i = new Intent(ctx, WidgetMediumProvider.class);
             i.setAction(ACTION_TICK);
-            PendingIntent pi = PendingIntent.getBroadcast(ctx, 7, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-            Calendar cal = Calendar.getInstance();
-            cal.add(Calendar.MINUTE, 30);
-            am.setInexactRepeating(AlarmManager.RTC, cal.getTimeInMillis(), AlarmManager.INTERVAL_HALF_HOUR, pi);
+            PendingIntent pi = PendingIntent.getBroadcast(ctx, 7, i, PendingIntent.FLAG_NO_CREATE | PendingIntent.FLAG_IMMUTABLE);
+            if (pi != null) { am.cancel(pi); pi.cancel(); }
         } catch (Throwable ignored) {}
     }
 }
