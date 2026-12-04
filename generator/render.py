@@ -137,6 +137,8 @@ html.wx-ios .appban .t-ios{display:block}
 html.wx-ios .appban .t-alt,html.wx-ios .appban .t-and{display:none}
 .appban .dl{display:none;flex:0 0 auto;align-items:center;justify-content:center;background:#0a6a82;color:#fff;text-decoration:none;font-weight:700;font-size:.9rem;padding:8px 14px;border-radius:999px;white-space:nowrap;line-height:1.2}
 html.wx-android .appban .dl.apk{display:inline-flex}
+.appban .gh{flex:0 0 auto;font-size:.82rem;color:var(--mut);text-decoration:none;white-space:nowrap}
+.appban .gh:hover{color:var(--ink);text-decoration:underline}
 html.wx-ios .appban .dl.ios{display:inline-flex}
 html.wx-standalone .appban,html.wx-app-off .appban{display:none}
 .appban .dl:hover{background:#08586c;color:#fff}
@@ -695,13 +697,14 @@ def render_page(d):
 <span class="hint alt">On iPhone, open the app in Safari and add it to your Home Screen. On Android, download the app for home-screen widgets.</span></div>
 <a class="dl apk" href="https://akadventure.net/apps/fairbanks-weather.apk" rel="nofollow" download>Download</a>
 <a class="dl ios" href="https://akadventure.net/fairbanks-weather/app/">Open app</a>
+<a class="gh" href="https://github.com/chenawebworks-max/fairbanks-weather">GitHub</a>
 <button type="button" class="x" id="appban-x" aria-label="Dismiss">&times;</button>
 </aside>
 {body}
 </main>
 <footer class="foot"><div class="in">
 <p>Data: National Weather Service (observations, forecasts, alerts and daily climate report), NOAA Aviation Weather Center, NOAA Regional Climate Centers ACIS, Alaska DEC air monitoring, and NOAA Space Weather Prediction Center. Observations are preliminary and may be revised.</p>
-<p><a href="https://akadventure.net/">AK Adventure</a> · <a href="https://akadventure.net/aurora-viewing/">Northern Lights</a> · <a href="https://akridereport.akadventure.net/">Alaska Ride Report</a> · <a href="/fairbanks-weather/data.json">Weather data (JSON)</a></p>
+<p><a href="https://akadventure.net/">AK Adventure</a> · <a href="https://akadventure.net/aurora-viewing/">Northern Lights</a> · <a href="https://akridereport.akadventure.net/">Alaska Ride Report</a> · <a href="/fairbanks-weather/data.json">Weather data (JSON)</a> · <a href="https://github.com/chenawebworks-max/fairbanks-weather">GitHub</a></p>
 <p class="byline"><a href="https://chenawebworks.com" rel="noopener">by Chena Web Works</a></p>
 </div></footer>
 <script>{JS}</script>
