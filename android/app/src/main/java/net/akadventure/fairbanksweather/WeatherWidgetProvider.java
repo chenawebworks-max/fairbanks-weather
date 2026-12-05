@@ -29,7 +29,13 @@ public class WeatherWidgetProvider extends AppWidgetProvider {
             for (int id : ids) updateOne(ctx, mgr, id);
             refreshAsync(ctx);
             schedule(ctx);
+            RefreshWorker.ensureScheduled(ctx);
         } catch (Throwable ignored) {}
+    }
+
+    @Override
+    public void onEnabled(Context ctx) {
+        try { RefreshWorker.ensureScheduled(ctx); } catch (Throwable ignored) {}
     }
 
     @Override
@@ -46,6 +52,7 @@ public class WeatherWidgetProvider extends AppWidgetProvider {
                 redrawAll(ctx);
                 refreshAsync(ctx, ACTION_REFRESH.equals(a));
                 schedule(ctx);
+                RefreshWorker.ensureScheduled(ctx);
             } catch (Throwable ignored) {}
         }
     }
@@ -139,8 +146,13 @@ public class WeatherWidgetProvider extends AppWidgetProvider {
         safeIcon(rv, R.id.cur_icon, icon);
         if (d.hiF != null || d.loF != null)
             safeText(rv, R.id.cur_hilo, "H:" + WeatherData.deg(d.hiF) + "  L:" + WeatherData.deg(d.loF));
-        String when = WeatherData.timeLabel(d.obsTime);
-        if (when.isEmpty() && d.updatedAk != null) when = d.updatedAk;
+        String fetched = WeatherData.fetchedLabel(ctx);
+        String obs = WeatherData.timeLabel(d.obsTime);
+        String when;
+        if (!fetched.isEmpty()) when = "Updated " + fetched;
+        else if (!obs.isEmpty()) when = "Obs " + obs;
+        else when = d.updatedAk == null ? "" : d.updatedAk;
+        if (!fetched.isEmpty() && !obs.isEmpty() && layout != R.layout.widget_small && layout != R.layout.widget_thin) when += " · obs " + obs;
         if (!when.isEmpty()) safeText(rv, R.id.cur_updated, when);
         StringBuilder sub = new StringBuilder();
         if (d.windChillF != null && d.tempF != null && !d.windChillF.equals(d.tempF))
@@ -153,11 +165,12 @@ public class WeatherWidgetProvider extends AppWidgetProvider {
         if (large && d.coldestLine != null) safeText(rv, R.id.cur_coldest, d.coldestLine);
         bindAurora(ctx, rv, d, thin);
         if (maxHours == 0) return;
-        int n = Math.min(maxHours, d.hours.size());
+        java.util.List<WeatherData.Hour> hrs = d.hoursFrom(System.currentTimeMillis());
+        int n = Math.min(maxHours, hrs.size());
         for (int i = 1; i <= maxHours; i++) {
             try {
                 if (i <= n) {
-                    WeatherData.Hour hr = d.hours.get(i - 1);
+                    WeatherData.Hour hr = hrs.get(i - 1);
                     rv.setViewVisibility(H_BOX[i], android.view.View.VISIBLE);
                     rv.setTextViewText(H_T[i], WeatherData.hourLabel(hr.t));
                     safeIcon(rv, H_I[i], WeatherData.iconRes(ctx, hr.icon));

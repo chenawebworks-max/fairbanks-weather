@@ -111,11 +111,11 @@ public class WeatherData {
         return d;
     }
 
-    // ---- Shared, rate-limited fetcher (v1.3.2) ----
+    // ---- Shared, rate-limited fetcher (v1.3.3) ----
     // Every caller (widgets, app, alerts) goes through fetch(). Network is touched at most once per
     // FRESH_MS automatically, at most once per MANUAL_MIN_MS on manual refresh, and failures back off
     // exponentially from 5 minutes. A single-flight lock means concurrent callers share one request.
-    static final long FRESH_MS = 15 * 60_000L;
+    static final long FRESH_MS = 13 * 60_000L; // 13 min so a 15-min WorkManager tick is never skipped by jitter
     static final long MANUAL_MIN_MS = 60_000L;
     static final long BACKOFF_BASE_MS = 5 * 60_000L;
     static final long BACKOFF_MAX_MS = 6 * 60 * 60_000L;
@@ -174,7 +174,7 @@ public class WeatherData {
             c.setConnectTimeout(15000);
             c.setReadTimeout(20000);
             c.setUseCaches(false);
-            c.setRequestProperty("User-Agent", "FairbanksWeather/1.3.2 (https://akadventure.net/fairbanks-weather/)");
+            c.setRequestProperty("User-Agent", "FairbanksWeather/1.3.3 (https://akadventure.net/fairbanks-weather/)");
             c.setRequestProperty("Accept", "application/json");
             if (etag != null) c.setRequestProperty("If-None-Match", etag);
             c.setInstanceFollowRedirects(true);
@@ -197,13 +197,51 @@ public class WeatherData {
             if (next != null) ed.putString("etag", next);
             try {
                 JSONObject j = new JSONObject(raw);
-                if (j.has("widget")) ed.putString("widget", j.getJSONObject("widget").toString());
+                if (j.has("widget")) {
+                    JSONObject wj = j.getJSONObject("widget");
+                    JSONArray full = j.optJSONArray("hourly");
+                    JSONArray part = wj.optJSONArray("hourly");
+                    // keep the long hourly list so columns can roll forward between fetches
+                    if (full != null && (part == null || full.length() > part.length())) wj.put("hourly", full);
+                    ed.putString("widget", wj.toString());
+                }
             } catch (Exception ignored) {}
             ed.apply();
             return parsed;
         } finally {
             c.disconnect();
         }
+    }
+
+    /** Time of the last successful check of the server, "2:30 PM"; empty if never. */
+    public static String fetchedLabel(Context ctx) {
+        long t = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getLong("fetched", 0);
+        if (t <= 0) return "";
+        SimpleDateFormat out = new SimpleDateFormat("h:mm a", Locale.US);
+        out.setTimeZone(TimeZone.getTimeZone("America/Anchorage"));
+        return out.format(new Date(t));
+    }
+
+    public static long fetchedAt(Context ctx) {
+        return ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getLong("fetched", 0);
+    }
+
+    /** True when cached data is older than FRESH_MS (or missing). */
+    public static boolean isStale(Context ctx) {
+        return System.currentTimeMillis() - fetchedAt(ctx) >= FRESH_MS;
+    }
+
+    /** Hourly columns for "now": drops hours whose slot has already ended, so a cached list rolls forward. */
+    public java.util.List<Hour> hoursFrom(long nowMs) {
+        java.util.List<Hour> out = new ArrayList<>();
+        SimpleDateFormat f = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ssXXX", Locale.US);
+        for (Hour h : hours) {
+            try {
+                long start = f.parse(h.t).getTime();
+                if (start + 3_600_000L > nowMs) out.add(h);
+            } catch (Exception e) { out.add(h); }
+        }
+        return out;
     }
 
     public static String deg(Double v) {

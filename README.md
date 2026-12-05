@@ -47,16 +47,16 @@ Live site: [akadventure.net/fairbanks-weather](https://akadventure.net/fairbanks
 
 ### Android
 
-Install the signed APK from the latest GitHub Release (v1.3.2):
+Install the signed APK from the latest GitHub Release (v1.3.3):
 
-- [fairbanks-weather-1.3.2.apk](https://github.com/chenawebworks-max/fairbanks-weather/releases/download/v1.3.2/fairbanks-weather-1.3.2.apk)
+- [fairbanks-weather-1.3.3.apk](https://github.com/chenawebworks-max/fairbanks-weather/releases/download/v1.3.3/fairbanks-weather-1.3.3.apk)
 - Mirror: [akadventure.net/apps/fairbanks-weather.apk](https://akadventure.net/apps/fairbanks-weather.apk)
-- Release page: [v1.3.2](https://github.com/chenawebworks-max/fairbanks-weather/releases/tag/v1.3.2)
+- Release page: [v1.3.3](https://github.com/chenawebworks-max/fairbanks-weather/releases/tag/v1.3.3)
 
-**SHA-256** of `fairbanks-weather-1.3.2.apk`:
+**SHA-256** of `fairbanks-weather-1.3.3.apk`:
 
 ```
-d381f0263457bec092a133ba06e166d1a3b827bd6ed516ca66e8cf01b15be36f
+4da7a59f60bb1bc7397210d8ac4ed39b27da52cc0511f2345808441e2578cd4f
 ```
 
 **Signing certificate SHA-256:**
@@ -65,7 +65,7 @@ d381f0263457bec092a133ba06e166d1a3b827bd6ed516ca66e8cf01b15be36f
 4793a611cfa51303a2cd035206aa844be175a6261b7c4ead2855c34b134f0cb8
 ```
 
-> **Updating from 1.3.1 or earlier: uninstall the old app first.** Versions 1.1 through 1.3.1 have a bug that can make widgets request weather data over and over. 1.3.2 fixes it, but it is signed with a new certificate, so Android won't install it over an older version. Uninstall Fairbanks Weather, install 1.3.2, then add your widgets again.
+> **Updating from 1.3.1 or earlier: uninstall the old app first.** Versions 1.1 through 1.3.1 have a bug that can make widgets request weather data over and over. 1.3.2 and later fix it, but they are signed with a new certificate, so Android won't install them over an older version. Uninstall Fairbanks Weather, install 1.3.3, then add your widgets again. 1.3.3 installs over 1.3.2.
 
 #### Sideload steps
 
