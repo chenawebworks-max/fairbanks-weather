@@ -35,6 +35,26 @@ def hmday(minutes):
 def dayname(iso):
     return dt.date.fromisoformat(iso).strftime("%a, %b %-d")
 
+def alert_body_html(a):
+    """Expanded alert details: paragraphs, instructions, areas, timing, source link (all escaped)."""
+    def paras(t):
+        return "".join(f"<p>{e(x)}</p>" for x in (t or "").split("\n\n") if x.strip())
+    desc = a.get("description_text") or (a.get("description") or "")
+    instr = a.get("instruction_text") or (a.get("instruction") or "")
+    h = '<div class="al-body">' + paras(desc)
+    if instr.strip(): h += '<h4>What to do</h4>' + paras(instr)
+    meta = []
+    if a.get("onset_ak"): meta.append(f'<b>Starts:</b> {e(a["onset_ak"])}')
+    if a.get("ends_ak"): meta.append(f'<b>Until:</b> {e(a["ends_ak"])}')
+    if a.get("expires_ak") and a.get("expires_ak") != a.get("ends_ak"): meta.append(f'<b>Statement expires:</b> {e(a["expires_ak"])}')
+    if a.get("severity"): meta.append(f'<b>Severity:</b> {e(a["severity"])}')
+    if a.get("sender"): meta.append(f'<b>Issued by:</b> {e(a["sender"])}')
+    if meta: h += '<p class="al-meta">' + "<br>".join(meta) + "</p>"
+    if a.get("areas"): h += f'<p class="al-areas"><b>Areas:</b> {e(a["areas"])}</p>'
+    if a.get("url"): h += f'<p><a href="{e(a["url"])}" rel="noopener" target="_blank">Full alert on weather.gov</a></p>'
+    return h + "</div>"
+
+ALERT_CSS = ".al-body p{margin:6px 0;line-height:1.4}.al-body h4{margin:10px 0 4px;font-size:.95rem}.al-meta,.al-areas{font-size:.88rem;opacity:.9}.alert summary{cursor:pointer;font-weight:600;list-style-position:inside}.alert details[open] summary{margin-bottom:4px}.alert a{color:inherit;text-decoration:underline}"
 CSS = r"""
 :root{--night:#0a1016;--night2:#0f1820;--spruce:#0f2a38;--glacier:#5ccfe6;--amber:#ffb000;--amber-l:#ffd166;--ink:#14202a;--mut:#52616e;--line:#dde6ec;--paper:#f3f6f8;--card:#fff;--r:18px}
 *{box-sizing:border-box}
@@ -179,6 +199,7 @@ import graphics as G
 CSS = CSS + G.EXTRA_CSS
 CSS = CSS + (Path(__file__).with_name('theme.css')).read_text()
 CSS = CSS + HOME_CSS
+CSS = CSS + ALERT_CSS
 JS = EXTRA_JS + HOME_JS
 
 def icon_for(slug, night=None):
@@ -342,14 +363,12 @@ def sec_alerts(d):
     if not al:
         return '<section id="alerts" class="card"><h2>NWS alerts</h2><p class="ok">No active watches, warnings or advisories for the Fairbanks Metro Area.</p><p class="muted">Source: <a href="https://www.weather.gov/afg/" rel="noopener">National Weather Service Fairbanks</a>.</p></section>'
     items = []
-    for a in al:
+    for i, a in enumerate(al):
         sev = " sev" if (a.get("severity") in ("Extreme", "Severe")) else ""
         ends = t_ak(a.get("ends"))
-        desc = (a.get("description") or "").strip()
-        instr = (a.get("instruction") or "").strip()
-        items.append(f'<div class="alert{sev}"><h3>{e(a.get("event"))}</h3><div>{e(a.get("headline"))}</div>'
-                     + (f'<div class="muted">Until {e(ends.strftime("%a %-I:%M %p"))} {tzlab(a.get("ends"))}</div>' if ends else "")
-                     + f'<details><summary>Details</summary><p style="white-space:pre-line">{e(desc)}</p>' + (f'<p style="white-space:pre-line">{e(instr)}</p>' if instr else "") + '</details></div>')
+        until = (f'<div class="muted">Until {e(ends.strftime("%a %-I:%M %p"))} {tzlab(a.get("ends"))}</div>' if ends else "")
+        items.append(f'<div class="alert{sev}" id="alert-{i}"><h3>{e(a.get("event"))}</h3><div>{e(a.get("headline"))}</div>{until}'
+                     + f'<details><summary>Details</summary>{alert_body_html(a)}</details></div>')
     return f'<section id="alerts" class="card"><h2>NWS alerts</h2>{"".join(items)}</section>'
 
 def sec_daily(d):
@@ -699,7 +718,7 @@ def render_page(d):
 <span class="hint alt">On iPhone, open the app in Safari and add it to your Home Screen. On Android, download the app for home-screen widgets.</span></div>
 <a class="dl apk" href="https://akadventure.net/apps/fairbanks-weather.apk" rel="nofollow" download>Download</a>
 <a class="dl ios" href="https://akadventure.net/fairbanks-weather/app/">Open app</a>
-<a class="gh" href="https://github.com/chenawebworks-max/fairbanks-weather/releases/tag/v1.3.3">GitHub v1.3.3</a>
+<a class="gh" href="https://github.com/chenawebworks-max/fairbanks-weather/releases/tag/v1.3.4">GitHub v1.3.4</a>
 <button type="button" class="x" id="appban-x" aria-label="Dismiss">&times;</button>
 </aside>
 {body}

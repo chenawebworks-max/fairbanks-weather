@@ -185,6 +185,7 @@ body.is-offline .offline{display:block}
 .card h2{margin:0 0 8px;font-size:1.05rem;color:var(--acc)}
 .alert{background:#3a1c1c}
 .alert h2,.alert .ev{color:#ffd166}
+.alert summary{list-style:none;cursor:pointer}.alert summary::-webkit-details-marker{display:none}.al-tap{font-size:.8rem;color:#ffd166;opacity:.85}.alert details[open] .al-tap{display:none}.al-until{margin:4px 0;color:#f2c9a0;font-size:.9rem}.al-body p{margin:8px 0;line-height:1.45}.al-body h4{margin:12px 0 4px;color:#ffd166}.al-meta,.al-areas{font-size:.88rem;color:#e6c9c0}.alert a{color:#9fe3f5}
 .rowl{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.06);align-items:center}
 .rowl:last-child{border-bottom:0}
 .rowl .nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -353,7 +354,10 @@ def render_app(data):
         hours.append(f'<div class="h"><div class="t">{e(hour_label(h.get("t")))}</div><div class="v">{e(deg(h.get("temp_f")))}</div>{pop_h}</div>')
     alerts = []
     for a in data.get("alerts") or []:
-        alerts.append(f'<section class="card alert"><h2 class="ev">{e(a.get("event") or "Alert")}</h2><p>{e(a.get("headline") or a.get("description") or "")}</p></section>')
+        from render import alert_body_html, t_ak as _tak
+        _en = _tak(a.get("ends"))
+        _until = f'<p class="al-until">Until {e(_en.strftime("%a %-I:%M %p"))} AKST</p>' if _en else ""
+        alerts.append(f'<section class="card alert" id="alert-{len(alerts)}"><details><summary><h2 class="ev" style="display:inline">{e(a.get("event") or "Alert")}</h2><p>{e(a.get("headline") or "")}</p>{_until}<span class="al-tap">Tap for details</span></summary>{alert_body_html(a)}</details></section>')
     # coldest
     stations = [s for s in (data.get("stations") or []) if s.get("temp_f") is not None]
     home = [s for s in ((data.get("home_stations") or {}).get("stations") or []) if s.get("temp_f") is not None]

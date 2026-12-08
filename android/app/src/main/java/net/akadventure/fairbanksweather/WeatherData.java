@@ -28,6 +28,14 @@ public class WeatherData {
     public String auroraChance, auroraChanceNow, auroraPeakAt, auroraOutlook;
     public final java.util.List<Period> auroraPeriods = new java.util.ArrayList<>();
     public final List<Hour> hours = new ArrayList<>();
+    /** Active NWS alerts from widget.json alert_list (v1.3.4). */
+    public final List<Alert> alertList = new ArrayList<>();
+    public boolean alertListKnown = false;
+
+    public static class Alert {
+        public int i;
+        public String id = "", event = "", severity = "", until = "", ends = "";
+    }
     public String coldestLine = "";
 
     public static class Hour {
@@ -71,6 +79,35 @@ public class WeatherData {
             d.obsTime = src.optString("obs_time", src.optString("time", ""));
         }
         d.alerts = src.has("alerts") ? src.optInt("alerts") : (j.optJSONArray("alerts") != null ? j.getJSONArray("alerts").length() : null);
+        JSONArray als = src.optJSONArray("alert_list");
+        if (als == null) als = w != null ? null : j.optJSONObject("widget") != null ? j.optJSONObject("widget").optJSONArray("alert_list") : null;
+        if (als != null) {
+            d.alertListKnown = true;
+            for (int k = 0; k < als.length(); k++) {
+                JSONObject a = als.optJSONObject(k);
+                if (a == null) continue;
+                Alert x = new Alert();
+                x.i = a.optInt("i", k);
+                x.id = a.optString("id", "");
+                x.event = a.optString("event", "Alert");
+                x.severity = a.optString("severity", "");
+                x.until = a.optString("until", "");
+                x.ends = a.optString("ends", a.optString("expires", ""));
+                d.alertList.add(x);
+            }
+        } else if (j.optJSONArray("alerts") != null) {
+            // full data.json parsed directly: build the list from the alert objects
+            JSONArray fa = j.optJSONArray("alerts");
+            d.alertListKnown = true;
+            for (int k = 0; k < fa.length(); k++) {
+                JSONObject a = fa.optJSONObject(k);
+                if (a == null) continue;
+                Alert x = new Alert();
+                x.i = k; x.id = a.optString("id", ""); x.event = a.optString("event", "Alert");
+                x.severity = a.optString("severity", ""); x.ends = a.optString("ends", a.optString("expires", ""));
+                d.alertList.add(x);
+            }
+        }
         d.hiF = num(src, "today_high_f");
         if (d.hiF == null) d.hiF = num(j, "today_high_f");
         d.loF = num(src, "today_low_f");

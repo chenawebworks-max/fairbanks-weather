@@ -173,16 +173,49 @@ def forecasts():
     upd = ((f or {}).get("properties") or {}).get("updateTime") or ((f or {}).get("properties") or {}).get("updated")
     return hourly, daily, upd
 
+def _alert_paras(t):
+    """Rejoin NWS hard-wrapped lines into paragraphs; keep blank-line and bullet breaks."""
+    t = (t or "").replace("\r", "").strip()
+    if not t: return ""
+    out = []
+    for block in re.split(r"\n\s*\n", t):
+        lines = [l.strip() for l in block.split("\n") if l.strip()]
+        buf = ""
+        for l in lines:
+            if buf and (l.startswith("*") or l.startswith("-") or re.match(r"^[A-Z .]{3,}\.\.\.", l)):
+                out.append(buf); buf = l
+            else:
+                buf = (buf + " " + l) if buf else l
+        if buf: out.append(buf)
+    return "\n\n".join(out)
+
+def _ak_fmt(s):
+    try:
+        t = dt.datetime.fromisoformat(s).astimezone(ZoneInfo("America/Anchorage"))
+        return t.strftime("%a %b %-d, %-I:%M %p ") + t.tzname()
+    except Exception:
+        return None
+
 def alerts():
     j = jget(f"https://api.weather.gov/alerts/active?zone={ZONE}")
     out = []
     for f in (j or {}).get("features", []):
         p = f["properties"]
         if p.get("status") == "Test" or p.get("messageType") == "Cancel": continue
-        out.append({"event": p.get("event"), "headline": p.get("headline"), "severity": p.get("severity"),
-                    "onset": p.get("onset") or p.get("effective"), "ends": p.get("ends") or p.get("expires"),
-                    "description": p.get("description"), "instruction": p.get("instruction"), "sender": p.get("senderName"),
-                    "url": f"https://forecast.weather.gov/showsigwx.php?warnzone={ZONE}&warncounty=AKC090&firewxzone={ZONE}&local_place1=Fairbanks%20AK&product1=Hazardous+Weather+Outlook&lat=64.8378&lon=-147.7164"})
+        onset = p.get("onset") or p.get("effective")
+        ends = p.get("ends") or p.get("expires")
+        ev = p.get("event") or "Alert"
+        aid = p.get("id") or f.get("id") or ""
+        out.append({"id": aid, "event": ev, "headline": p.get("headline"), "severity": p.get("severity"),
+                    "urgency": p.get("urgency"), "certainty": p.get("certainty"),
+                    "onset": onset, "ends": ends, "expires": p.get("expires"), "effective": p.get("effective"),
+                    "onset_ak": _ak_fmt(onset), "ends_ak": _ak_fmt(ends), "expires_ak": _ak_fmt(p.get("expires")),
+                    "description": p.get("description"), "description_text": _alert_paras(p.get("description")),
+                    "instruction": p.get("instruction"), "instruction_text": _alert_paras(p.get("instruction")),
+                    "areas": p.get("areaDesc"), "areaDesc": p.get("areaDesc"),
+                    "sender": p.get("senderName"),
+                    "api_url": f.get("id"),
+                    "url": f"https://forecast.weather.gov/showsigwx.php?warnzone={ZONE}&warncounty=AKC090&firewxzone={ZONE}&local_place1=Fairbanks%20AK&product1=" + requests.utils.quote(ev).replace("%20", "+") + "&lat=64.8378&lon=-147.7164"})
     return out if j is not None else None
 
 # ---------------- NWS CLI climate report (records, normals, snow, daylight) ----------------
@@ -694,9 +727,24 @@ def build():
     w["lo_label"] = next((p["name"] for p in daily[:2] if not p["day"]), None)
     w["today_high_f"], w["today_low_f"] = hi, lo
     w["alerts"] = len(al or [])
+    w["alert_list"] = widget_alerts(al)
     data["widget"] = w
     apply_aurora_widget(data)
     return data
+
+def widget_alerts(al):
+    out = []
+    for i, a in enumerate(al or []):
+        ends = a.get("ends")
+        try:
+            t = dt.datetime.fromisoformat(ends).astimezone(ZoneInfo("America/Anchorage"))
+            until = "until " + t.strftime("%a %-I:%M %p").replace(":00 ", " ")
+        except Exception:
+            until = ""
+        out.append({"i": i, "id": a.get("id"), "event": a.get("event"), "severity": a.get("severity"),
+                    "ends": ends, "expires": a.get("expires"), "until": until,
+                    "headline": (a.get("headline") or "")[:140], "url": a.get("url")})
+    return out
 
 def main():
     data = build()
@@ -714,7 +762,10 @@ def main():
                 data[k] = prev[k]; data.setdefault("stale", []).append(k)
         if not data.get("hourly") and prev.get("hourly"): data["hourly"] = prev["hourly"]
         if not data.get("daily") and prev.get("daily"): data["daily"] = prev["daily"]
-        if data.get("alerts") is None and prev.get("alerts") is not None: data["alerts"] = prev["alerts"]
+        if data.get("alerts") is None and prev.get("alerts") is not None:
+            data["alerts"] = prev["alerts"]
+            if data.get("widget") is not None:
+                data["widget"]["alerts"] = len(prev["alerts"]); data["widget"]["alert_list"] = widget_alerts(prev["alerts"])
     apply_aurora_widget(data)
     from render import render_page
     from pwa import write_pwa

@@ -12,6 +12,7 @@ import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.Gravity;
 import android.view.View;
+import android.view.ViewParent;
 import android.widget.FrameLayout;
 import android.widget.HorizontalScrollView;
 import android.widget.ImageView;
@@ -34,6 +35,12 @@ public class MainActivity extends AppCompatActivity {
     private LinearLayout col;
     private SwipeRefreshLayout swipe;
     private JSONObject data;
+    public static final String EXTRA_ALERT_INDEX = "alert_index";
+    public static final String EXTRA_ALERT_ID = "alert_id";
+    private final java.util.Map<Integer, View> alertCards = new java.util.HashMap<>();
+    private final java.util.Set<Integer> expandedAlerts = new java.util.HashSet<>();
+    private int pendingAlertIndex = -1;
+    private String pendingAlertId = null;
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -69,6 +76,149 @@ public class MainActivity extends AppCompatActivity {
         AlertReceiver.schedule(this);
         renderFromCache();
         refresh(false);
+        readAlertIntent(getIntent());
+        openPendingAlert();
+    }
+
+    @Override protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        readAlertIntent(intent);
+        renderFromCache();
+        openPendingAlert();
+    }
+
+    private void readAlertIntent(Intent in) {
+        if (in == null) return;
+        if (in.hasExtra(EXTRA_ALERT_INDEX) || in.hasExtra(EXTRA_ALERT_ID)) {
+            pendingAlertIndex = in.getIntExtra(EXTRA_ALERT_INDEX, -1);
+            pendingAlertId = in.getStringExtra(EXTRA_ALERT_ID);
+            in.removeExtra(EXTRA_ALERT_INDEX);
+            in.removeExtra(EXTRA_ALERT_ID);
+        }
+    }
+
+    /** Scroll to and expand the alert the widget banner was tapped for (falls back to the first alert). */
+    private void openPendingAlert() {
+        if (pendingAlertIndex < 0 && pendingAlertId == null) return;
+        if (alertCards.isEmpty()) return; // keep pending: alerts may arrive with the next render
+        int idx = -1;
+        if (pendingAlertId != null) {
+            for (java.util.Map.Entry<Integer, View> en : alertCards.entrySet()) {
+                if (pendingAlertId.equals(en.getValue().getTag(R.id.alert_banner))) { idx = en.getKey(); break; }
+            }
+        }
+        if (idx < 0 && pendingAlertIndex >= 0 && alertCards.containsKey(pendingAlertIndex)) idx = pendingAlertIndex;
+        if (idx < 0) idx = 0;
+        pendingAlertIndex = -1; pendingAlertId = null;
+        expandedAlerts.add(idx);
+        final View card = alertCards.get(idx);
+        final View details = card == null ? null : card.findViewById(R.id.alert_details);
+        if (details != null) details.setVisibility(View.VISIBLE);
+        if (card != null) card.post(() -> {
+            ViewParent vp = card.getParent();
+            while (vp != null && !(vp instanceof android.widget.ScrollView)) vp = vp.getParent();
+            if (vp instanceof android.widget.ScrollView) ((android.widget.ScrollView) vp).smoothScrollTo(0, Math.max(0, card.getTop() - dp(8)));
+        });
+    }
+
+    private static String s(JSONObject o, String k) {
+        if (o == null || !o.has(k) || o.isNull(k)) return "";
+        String v = o.optString(k, "");
+        return "null".equals(v) ? "" : v.trim();
+    }
+
+    private static String reflow(String t) {
+        // Rejoin NWS hard-wrapped lines into paragraphs (server also sends *_text; this is a fallback).
+        if (t == null) return "";
+        StringBuilder out = new StringBuilder();
+        for (String block : t.replace("\r", "").trim().split("\\n\\s*\\n")) {
+            StringBuilder buf = new StringBuilder();
+            for (String raw : block.split("\\n")) {
+                String l = raw.trim();
+                if (l.isEmpty()) continue;
+                if (buf.length() > 0 && (l.startsWith("*") || l.startsWith("-"))) { out.append(buf).append("\n\n"); buf.setLength(0); }
+                if (buf.length() > 0) buf.append(' ');
+                buf.append(l);
+            }
+            if (buf.length() > 0) { if (out.length() > 0) out.append("\n\n"); out.append(buf); }
+        }
+        return out.toString();
+    }
+
+    private View alertCard(JSONObject a, int i) {
+        MaterialCardView c = card();
+        c.setCardBackgroundColor(0xFF3A1C1C);
+        LinearLayout in = inner();
+        in.addView(oneLine(tv(a.optString("event", "Alert"), 16, 0xFFFFD166)));
+        String hd = s(a, "headline");
+        if (hd.isEmpty()) hd = s(a, "description");
+        TextView body = tv(hd, 14, 0xFFF2F8FB);
+        body.setMaxLines(4);
+        body.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        in.addView(body);
+        String ends = s(a, "ends_ak");
+        if (ends.isEmpty()) ends = akDay(s(a, "ends").isEmpty() ? s(a, "expires") : s(a, "ends"));
+        if (!ends.isEmpty()) in.addView(tv("Until " + ends, 13, 0xFFF2C9A0));
+
+        LinearLayout det = new LinearLayout(this);
+        det.setOrientation(LinearLayout.VERTICAL);
+        det.setId(R.id.alert_details);
+        String desc = s(a, "description_text");
+        if (desc.isEmpty()) desc = reflow(s(a, "description"));
+        if (!desc.isEmpty()) { TextView dt = tv(desc, 14, 0xFFF2F8FB); dt.setLineSpacing(0, 1.15f); det.addView(dt); }
+        String instr = s(a, "instruction_text");
+        if (instr.isEmpty()) instr = reflow(s(a, "instruction"));
+        if (!instr.isEmpty()) {
+            TextView h = tv("What to do", 14, 0xFFFFD166); h.setTypeface(Typeface.SANS_SERIF, Typeface.BOLD);
+            h.setPadding(0, dp(8), 0, 0); det.addView(h);
+            det.addView(tv(instr, 14, 0xFFF2F8FB));
+        }
+        StringBuilder meta = new StringBuilder();
+        String onset = s(a, "onset_ak"); if (onset.isEmpty()) onset = akDay(s(a, "onset"));
+        if (!onset.isEmpty()) meta.append("Starts: ").append(onset);
+        String exp = s(a, "expires_ak");
+        if (!ends.isEmpty()) meta.append(meta.length() > 0 ? "\n" : "").append("Until: ").append(ends);
+        if (!exp.isEmpty() && !exp.equals(ends)) meta.append("\nStatement expires: ").append(exp);
+        if (!s(a, "severity").isEmpty()) meta.append(meta.length() > 0 ? "\n" : "").append("Severity: ").append(s(a, "severity"));
+        if (!s(a, "sender").isEmpty()) meta.append(meta.length() > 0 ? "\n" : "").append("Issued by: ").append(s(a, "sender"));
+        if (meta.length() > 0) { TextView m = tv(meta.toString(), 13, 0xFFE6C9C0); m.setPadding(0, dp(8), 0, 0); det.addView(m); }
+        String areas = s(a, "areas").isEmpty() ? s(a, "areaDesc") : s(a, "areas");
+        if (!areas.isEmpty()) { TextView ar = tv("Areas: " + areas, 13, 0xFFE6C9C0); ar.setPadding(0, dp(6), 0, 0); det.addView(ar); }
+        final String url = s(a, "url");
+        if (!url.isEmpty()) {
+            TextView link = tv("Full alert on weather.gov", 14, 0xFF9FE3F5);
+            link.setPaintFlags(link.getPaintFlags() | android.graphics.Paint.UNDERLINE_TEXT_FLAG);
+            link.setPadding(0, dp(10), 0, dp(2));
+            link.setOnClickListener(v -> { try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); } catch (Exception ignored) {} });
+            det.addView(link);
+        }
+        boolean open = expandedAlerts.contains(i);
+        det.setVisibility(open ? View.VISIBLE : View.GONE);
+        final TextView hint = tv(open ? "Hide details ▴" : "Tap for details ▾", 12, 0xFFFFD166);
+        hint.setPadding(0, dp(6), 0, 0);
+        in.addView(hint);
+        in.addView(det);
+        c.addView(in);
+        c.setTag(R.id.alert_banner, s(a, "id"));
+        alertCards.put(i, c);
+        c.setOnClickListener(v -> {
+            boolean nowOpen = det.getVisibility() != View.VISIBLE;
+            det.setVisibility(nowOpen ? View.VISIBLE : View.GONE);
+            if (nowOpen) expandedAlerts.add(i); else expandedAlerts.remove(i);
+            hint.setText(nowOpen ? "Hide details ▴" : "Tap for details ▾");
+        });
+        return c;
+    }
+
+    private String akDay(String iso) {
+        if (iso == null || iso.isEmpty()) return "";
+        try {
+            Date t = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ssXXX", Locale.US).parse(iso);
+            SimpleDateFormat out = new SimpleDateFormat("EEE MMM d, h:mm a z", Locale.US);
+            out.setTimeZone(TimeZone.getTimeZone("America/Anchorage"));
+            return out.format(t);
+        } catch (Exception e) { return ""; }
     }
 
     @Override protected void onResume() {
@@ -97,13 +247,14 @@ public class MainActivity extends AppCompatActivity {
         new Thread(() -> {
             try { WeatherData.fetch(app, manual); } catch (Exception ignored) {}
             try { WeatherWidgetProvider.redrawAll(app); } catch (Throwable ignored) {}
-            runOnUiThread(() -> { swipe.setRefreshing(false); renderFromCache(); });
+            runOnUiThread(() -> { swipe.setRefreshing(false); renderFromCache(); openPendingAlert(); });
         }).start();
     }
 
     private void renderFromCache() {
         String raw = getSharedPreferences(WeatherData.PREFS, MODE_PRIVATE).getString("json", null);
         col.removeAllViews();
+        alertCards.clear();
         if (raw == null) {
             TextView t = tv("Loading Fairbanks weather…", 16, 0xFFB9D3DF);
             col.addView(t);
@@ -218,22 +369,12 @@ public class MainActivity extends AppCompatActivity {
             col.addView(section("Next hours", hsv));
         }
 
-        // Alerts
+        // Alerts (v1.3.4): each card expands to the full NWS text
+        alertCards.clear();
         JSONArray alerts = d.optJSONArray("alerts");
         if (alerts != null && alerts.length() > 0) {
             for (int i = 0; i < alerts.length(); i++) {
-                JSONObject a = alerts.getJSONObject(i);
-                MaterialCardView c = card();
-                c.setCardBackgroundColor(0xFF3A1C1C);
-                LinearLayout in = inner();
-                in.addView(oneLine(tv(a.optString("event", "Alert"), 16, 0xFFFFD166)));
-                String hd = a.optString("headline", a.optString("description", ""));
-                TextView body = tv(hd, 14, 0xFFF2F8FB);
-                body.setMaxLines(4);
-                body.setEllipsize(android.text.TextUtils.TruncateAt.END);
-                in.addView(body);
-                c.addView(in);
-                col.addView(c);
+                col.addView(alertCard(alerts.getJSONObject(i), i));
             }
         }
 

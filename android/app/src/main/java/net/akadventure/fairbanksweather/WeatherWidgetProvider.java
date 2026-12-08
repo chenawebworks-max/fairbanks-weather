@@ -91,6 +91,7 @@ public class WeatherWidgetProvider extends AppWidgetProvider {
             open.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
             rv.setOnClickPendingIntent(R.id.root,
                     PendingIntent.getActivity(ctx, id, open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
+            bindAlertBanner(ctx, rv, id, layout);
             try {
                 Intent ref = new Intent(ctx, cls);
                 ref.setAction(ACTION_REFRESH);
@@ -132,6 +133,7 @@ public class WeatherWidgetProvider extends AppWidgetProvider {
             safeText(rv, R.id.cur_temp, "—");
             safeText(rv, R.id.cur_cond, "Loading…");
             safeText(rv, R.id.cur_updated, "Tap to open");
+            try { rv.setViewVisibility(R.id.alert_banner, android.view.View.GONE); } catch (Throwable ignored) {}
             safeIcon(rv, R.id.cur_icon, defIcon);
             safeIcon(rv, R.id.wx_bg, R.drawable.wx_bg_cloudy_night);
             hideAurora(rv);
@@ -188,6 +190,35 @@ public class WeatherWidgetProvider extends AppWidgetProvider {
                 }
             } catch (Throwable ignored) {}
         }
+    }
+
+    /** Alert banner (v1.3.4): shown on every widget size while an NWS alert is active; tap opens that alert's details. */
+    private void bindAlertBanner(Context ctx, RemoteViews rv, int id, int layout) {
+        try {
+            WeatherData d = WeatherData.fromCache(ctx);
+            java.util.List<WeatherData.Alert> list = d == null ? null : d.alertList;
+            if (list == null || list.isEmpty()) {
+                rv.setViewVisibility(R.id.alert_banner, android.view.View.GONE);
+                return;
+            }
+            WeatherData.Alert a = list.get(0);
+            boolean thin = layout == R.layout.widget_thin;
+            String text = "⚠ " + a.event;
+            if (list.size() > 1) text += " +" + (list.size() - 1);
+            String until = a.until == null ? "" : a.until.trim();
+            if (!thin && !until.isEmpty()) text += " · " + until;
+            rv.setTextViewText(R.id.alert_banner, text);
+            boolean severe = "Extreme".equalsIgnoreCase(a.severity) || "Severe".equalsIgnoreCase(a.severity);
+            rv.setInt(R.id.alert_banner, "setBackgroundResource", severe ? R.drawable.alert_banner_bg_severe : R.drawable.alert_banner_bg);
+            rv.setViewVisibility(R.id.alert_banner, android.view.View.VISIBLE);
+            Intent open = new Intent(ctx, MainActivity.class);
+            open.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            open.putExtra(MainActivity.EXTRA_ALERT_INDEX, a.i);
+            if (a.id != null && !a.id.isEmpty()) open.putExtra(MainActivity.EXTRA_ALERT_ID, a.id);
+            open.setData(android.net.Uri.parse("fbxweather://alert/" + a.i));
+            rv.setOnClickPendingIntent(R.id.alert_banner,
+                    PendingIntent.getActivity(ctx, 5000 + id, open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
+        } catch (Throwable ignored) {}
     }
 
     private static void safeText(RemoteViews rv, int id, String v) {
