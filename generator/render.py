@@ -721,7 +721,7 @@ def render_page(d):
 <span class="hint alt">On iPhone, open the app in Safari and add it to your Home Screen. On Android, download the app for home-screen widgets.</span></div>
 <a class="dl apk" href="https://akadventure.net/apps/fairbanks-weather.apk" rel="nofollow" download>Download</a>
 <a class="dl ios" href="https://akadventure.net/fairbanks-weather/app/">Open app</a>
-<a class="gh" href="https://github.com/chenawebworks-max/fairbanks-weather/releases/tag/v1.3.7">GitHub v1.3.7</a>
+<a class="gh" href="https://github.com/chenawebworks-max/fairbanks-weather/releases/tag/v1.3.8">GitHub v1.3.8</a>
 <button type="button" class="x" id="appban-x" aria-label="Dismiss">&times;</button>
 </aside>
 {body}

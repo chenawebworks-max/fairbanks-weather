@@ -64,6 +64,13 @@ public class StationActivity extends AppCompatActivity {
             sw.setPadding(0, dp(12), 0, dp(4));
             sw.setChecked(homeOn[0]);
             col.addView(sw, new LinearLayout.LayoutParams(-1, -2));
+            android.widget.Button mapBtn = new android.widget.Button(this);
+            mapBtn.setText("🗺  Map of home and official stations");
+            mapBtn.setAllCaps(false);
+            mapBtn.setOnClickListener(v -> startActivity(new android.content.Intent(this, MapActivity.class)));
+            LinearLayout.LayoutParams mlp = new LinearLayout.LayoutParams(-2, -2);
+            mlp.topMargin = dp(4); mlp.bottomMargin = dp(4);
+            col.addView(mapBtn, mlp);
             hint(col, "Personal weather stations around Fairbanks: citizen (CWOP) and amateur-radio APRS stations, plus public Ambient Weather Network stations (locations rounded to about 1 km). Readings older than 2 hours and obvious bad readings are left out. Not quality-controlled like official stations.");
 
             hint(col, "All live stations");

@@ -572,6 +572,7 @@ def sec_hdd(d):
 
 
 from home_cap import net_label, age_text, css as _cap_css, JS as _CAP_JS
+from map_ui import MAP_CSS, MAP_JS, map_button, map_panel
 
 # ---------------- home / citizen stations (CWOP, amateur APRS, Ambient public) ----------------
 HOME_CSS = r"""
@@ -596,7 +597,7 @@ html.home-on .home-off-note{display:none}
 @media(prefers-color-scheme:dark){.citizen-badge{color:#ffd48a;background:#3a2c12;border-color:#6b5220}.coldest li.home-row{border-color:#8a6a2a}.home-toggle .sw{background:#3a4650}}
 """
 
-HOME_CSS += _cap_css("html.home-on")
+HOME_CSS += _cap_css("html.home-on") + MAP_CSS
 
 HOME_JS = r"""
 (function(){
@@ -613,7 +614,7 @@ HOME_JS = r"""
 })();
 """
 
-HOME_JS += _CAP_JS + "\n(function(){ if(window.fbxwCap){ fbxwCap('coldest-list',15); fbxwCap('home-list',15); } })();\n"
+HOME_JS += _CAP_JS + "\n(function(){ if(window.fbxwCap){ fbxwCap('coldest-list',15); fbxwCap('home-list',15); } })();\n" + MAP_JS
 
 def _hm_ak(s):
     t = t_ak(s) if s else None
@@ -649,7 +650,8 @@ def sec_home(d):
     body = f'<ul id="home-list">{"".join(items)}</ul>' if items else '<p class="muted home-only" id="home-list">No home stations with a fresh reading right now.</p>'
     return f'''<section id="home" class="card home">
 <h2>Home stations <span class="citizen-badge">Unofficial · not quality-controlled</span></h2>
-<label class="home-toggle"><input type="checkbox" role="switch" aria-checked="false"><span class="sw" aria-hidden="true"></span><span>Show home stations</span></label>
+<label class="home-toggle"><input type="checkbox" role="switch" aria-checked="false"><span class="sw" aria-hidden="true"></span><span>Show home stations</span></label>{map_button("map/", "map-panel")}
+{map_panel("map-panel", "map/")}
 <p class="muted home-off-note">Off by default. Turn on to see {len(rows)} personal weather stations around Fairbanks (citizen, amateur-radio and Ambient Weather Network owners), and to add them to “Coldest right now”.</p>
 {body}
 {ex_txt}

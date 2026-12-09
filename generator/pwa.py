@@ -3,6 +3,7 @@ import html, json, os, shutil
 from pathlib import Path
 from av_ui import sec_aviation, CSS as AV_CSS, JS as _AV_JS
 from home_cap import net_label, age_text, css as _cap_css, JS as _CAP_JS
+from map_ui import MAP_CSS, MAP_JS, map_button, map_panel
 
 try:
     from PIL import Image, ImageDraw
@@ -228,7 +229,7 @@ html.home-off .home-only{display:none}
 .rowl .tm{color:var(--mut);font-size:.8rem}
 .rowl .badge-un{display:inline-block;font-size:.68rem;font-weight:700;color:#ffd48a;border:1px solid #6b5220;background:#3a2c12;border-radius:999px;padding:0 7px;margin-left:6px;vertical-align:middle}
 """
-CSS = CSS + _cap_css("html:not(.home-off)")
+CSS = CSS + _cap_css("html:not(.home-off)") + MAP_CSS + ".mapwrap .mapfoot a{color:#8fdcf2}"
 
 
 JS = r"""
@@ -303,7 +304,7 @@ JS = r"""
 """
 
 SW = r"""
-const CACHE='fbxw-app-v1.3.7';
+const CACHE='fbxw-app-v1.3.8';
 const SHELL=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./apple-touch-icon.png'];
 self.addEventListener('install', event=>{
   event.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()));
@@ -506,7 +507,8 @@ def render_app(data):
 </section>
 <section class="card">
   <h2>Home stations <span class="badge-un">Unofficial</span></h2>
-  <label class="toggle"><input type="checkbox" id="home-toggle"> Show home stations (off by default)</label>
+  <label class="toggle"><input type="checkbox" id="home-toggle"> Show home stations (off by default)</label>{map_button("../map/", "map-panel")}
+  {map_panel("map-panel", "../map/")}
   <div class="home-only"><div id="home-rows">{home_html}</div></div>
   <p class="muted home-only">{len(home)} of {_hs.get("catalog_count", len(home))} stations within {_hs.get("radius_mi", 44):.0f} miles with a reading from the past 2 hours that passed a bad-reading check. Not quality-controlled like official stations. Sources: CWOP via NOAA MADIS/NWS and APRS-IS (citizen and amateur-radio stations); Ambient Weather Network public stations (locations rounded to about 1 km).</p>
 </section>
@@ -530,6 +532,7 @@ def render_app(data):
 {wc}
 <p class="foot">Sources: National Weather Service and other public feeds listed on the <a href="https://akadventure.net/fairbanks-weather/">Fairbanks Weather page</a>. Observations are preliminary.<br><a href="https://akadventure.net/">AK Adventure</a> · <a href="https://akadventure.net/aurora-viewing/">Northern Lights</a><br><span class="by"><a href="https://chenawebworks.com" rel="noopener">by Chena Web Works</a></span></p>
 <script>{_CAP_JS}</script>
+<script>{MAP_JS}</script>
 <script>{JS}</script>
 </body>
 </html>"""
