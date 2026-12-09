@@ -85,6 +85,7 @@ table.legs td,table.legs th{padding:5px 6px;border-bottom:1px solid rgba(127,127
 .err{margin:10px 0;padding:10px 12px;border-radius:10px;background:#7f1d1d;color:#fff}
 .mk{display:flex;align-items:center;justify-content:center;border-radius:50%;border:3px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.6);color:#fff;font-weight:800;font-size:11px}
 .embed .tabs{display:none}.emb-air #f-air,.emb-air #recent{display:none}
+@media(max-width:480px){.row2.dt{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -114,7 +115,7 @@ table.legs td,table.legs th{padding:5px 6px;border-bottom:1px solid rgba(127,127
       <div class="field"><label class="lb" for="to">To</label><input type="text" id="to" placeholder="PANC" autocapitalize="characters" autocomplete="off" spellcheck="false"><ul class="sug" id="s-to" hidden></ul></div>
     </div>
     <div class="field"><label class="lb" for="via">Waypoints (optional): airport ids or lat,lon, separated by spaces or semicolons</label><input type="text" id="via" placeholder="PAGK; 62.5,-146.0" autocomplete="off" spellcheck="false"></div>
-    <div class="row2">
+    <div class="row2 dt">
       <div class="field"><label class="lb" for="dep">Departure (your device time)</label><input type="datetime-local" id="dep"></div>
       <div class="field"><label class="lb" for="spd">Speed, kt (optional)</label><input type="number" id="spd" min="30" max="700" step="1" inputmode="numeric" placeholder="120"></div>
     </div>
