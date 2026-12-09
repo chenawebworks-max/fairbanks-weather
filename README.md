@@ -8,15 +8,47 @@ Live site: [akadventure.net/fairbanks-weather](https://akadventure.net/fairbanks
 
 ## Screenshots
 
-### App
+Screenshots are mobile-sized captures of the live web page and iPhone web app (v1.3.11), which share the app's layout and features. The Android home-screen widgets are shown further down.
 
-<img src="screenshots/app-main-1.3.1.png" alt="Fairbanks Weather app: current conditions, aurora forecast, and next hours" width="360" />
+### Main screen and forecast
 
-<img src="screenshots/app-7day-1.3.1.png" alt="Seven-day forecast with weather icons and aligned high and low temperatures" width="360" />
+<img src="screenshots/images/app-main-1.3.11.png" alt="Fairbanks Weather: current conditions at Fairbanks Intl Airport with the hourly strip and the start of Coldest right now" width="300" />
 
-<img src="screenshots/iphone-app.png" alt="Fairbanks Weather on an iPhone home screen" width="360" />
+<img src="screenshots/images/app-forecast-1.3.11.png" alt="7-day forecast with weather icons and period details" width="300" />
 
-### Widgets
+<img src="screenshots/images/iphone-app-1.3.11.png" alt="iPhone home-screen web app: current conditions, aurora forecast, next hours and an NWS alert" width="300" />
+
+### Coldest spots and estimated temperatures for outlying areas
+
+<img src="screenshots/images/estimates-coldest-1.3.11.png" alt="Coldest right now list with rows marked Estimate, such as Two Rivers, Fox and Ester, each with its station count and range" width="300" />
+
+<img src="screenshots/images/estimates-areas-1.3.11.png" alt="Around Fairbanks area cards: Fox shows an estimate from 19 nearby stations with dropped stations, range, spread and confidence" width="300" />
+
+### Home stations and station map
+
+<img src="screenshots/images/home-stations-1.3.11.png" alt="Home stations list turned on, with public personal weather stations labeled unofficial with their source and age, and a Map button" width="300" />
+
+<img src="screenshots/images/station-map-1.3.11.png" alt="Station map with color-coded temperature markers for home and official stations, a legend, and a Near me button" width="300" />
+
+### Live webcams
+
+<img src="screenshots/images/webcams-1.3.11.png" alt="Live webcams card with the FAA WeatherCam still for Fairbanks Intl, looking northeast" width="300" />
+
+### Aviation: PAFA card, airport search, flight plan and TFRs
+
+<img src="screenshots/images/aviation-section-1.3.11.png" alt="Aviation section lower in the layout: the PAFA aviation card with flight category, METAR, TAF and NOTAM flags, and the Other airports and flight plan card" width="300" />
+
+<img src="screenshots/images/airport-search-1.3.11.png" alt="Airport search autocomplete for the text anchor, listing PANC, PAMR, PAED and other airports" width="300" />
+
+<img src="screenshots/images/airport-weather-tfr-1.3.11.png" alt="Airport weather for Nenana (PANN) with METAR, TAF summary, NOTAMs, NWS alerts, Alaska AIRMETs, a TFR flag and PIREPs" width="300" />
+
+<img src="screenshots/images/flight-plan-1.3.11.png" alt="Flight plan PANN to PAFA: distance, course, time en route, and the route map with the route line and a TFR outline" width="300" />
+
+<img src="screenshots/images/flight-plan-tfr-1.3.11.png" alt="Flight plan Along the route section listing a security TFR near the origin and along the route, with effective times and altitudes" width="300" />
+
+<img src="screenshots/images/aviation-toggle-1.3.11.png" alt="Display options at the bottom of the page with the Show aviation section switch" width="300" />
+
+### Android widgets
 
 <img src="screenshots/widget-small.png" alt="Small home-screen widget" width="200" />
 
@@ -35,11 +67,20 @@ Live site: [akadventure.net/fairbanks-weather](https://akadventure.net/fairbanks
 - **7-day forecast** with weather icons and aligned high and low temperatures
 - **NWS alerts**
 - **Aurora** Kp dial and Fairbanks viewing chance (Low, Fair, Good, Great)
-- **Coldest spots** around the Fairbanks area
-- **Home stations** from CWOP (optional, off by default)
+- **Coldest spots** around the Fairbanks area, including estimated temperatures for outlying areas
+- **Estimated temperatures for outlying areas** (v1.3.10): Fox, Ester, Salcha, Two Rivers, Chena Hot Springs Rd, Chena Ridge and Harding Lake have no live station of their own, so the app averages nearby official and personal stations. It looks within 8 miles (widening to 12, then 15) and needs at least 3 usable stations. It drops readings older than 2 hours, stations more than 400 ft above or below the area's elevation (ridges sit above the winter inversion), and outliers (modified z-score using the median absolute deviation). The result is shown as an estimate with a station count, such as "~-0.6°F (est. from 19 nearby stations)", with the number dropped, range, spread and a confidence hint. With fewer than 3 usable stations the area shows the nearest station instead.
+- **Home stations** (v1.3.7, optional, off by default): about 87 public personal weather stations within about 44 miles of Fairbanks from CWOP, amateur-radio APRS and the Ambient Weather Network, each labeled unofficial with its source and the age of its last report
+- **Station map** (v1.3.8): an interactive map of home and official stations with color-coded temperature markers (home stations are dashed circles, official stations are squares). Tap a marker for details, or use **Near me**. Built with Leaflet and OpenStreetMap.
+- **Live webcams** (v1.3.5): FAA WeatherCams for Fairbanks Intl and Eielson and the Poker Flat all-sky camera. Tap a picture to enlarge it. Frames are cached, so the last saved image shows if you are offline.
+- **Aviation** (v1.3.6, v1.3.9, v1.3.11), now lower in the layout after the webcams, with a switch to show or hide it (on by default):
+  - **PAFA aviation card**: flight category (VFR, MVFR, IFR or LIFR), decoded METAR, TAF summary and active NOTAM count with closure and outage flags; tap for details
+  - **Airport search**: any US airport by ICAO or FAA id, name or city, with autocomplete and recent searches. Shows the flight category, METAR, TAF, NOTAMs, PIREPs, NWS alerts and TFRs near the airport
+  - **Simple flight plan**: origin, destination, optional waypoints, departure time and cruise speed. Returns the great-circle distance, course and time en route, a route map, weather and NOTAMs at both ends, and alerts along the route, with a green/yellow/red summary
+  - **TFRs**: active and upcoming Temporary Flight Restrictions within 30 nm of an airport, and at the origin, destination and within 20 nm of a flight plan route, drawn on the route map, with NOTAM id, type, times (Alaska time), altitude range and area
+  - Not for flight planning; get an official briefing (1-800-WX-BRIEF / 1800wxbrief.com)
+- **In-app update checker** (v1.3.11, Android): the app checks `https://akadventure.net/apps/latest.json` on launch (at most once a day) and in Settings, shows an "Update available" banner, and Settings has **Check for updates** and **Update now**. Update now downloads the new APK with a progress bar, checks its SHA-256 and signing certificate, and opens the Android installer for you to confirm. Nothing installs by itself.
 - **Air quality**
 - **Daylight**
-- **Webcams**
 - **Android widgets** in small, medium, large, and 4×1 sizes
 - **iPhone home-screen app** via Safari (Add to Home Screen)
 
@@ -49,7 +90,7 @@ Live site: [akadventure.net/fairbanks-weather](https://akadventure.net/fairbanks
 
 **What's new in 1.3.11:** an **update checker** in the Android app (the app is sideloaded, not on Google Play). On launch (at most once a day) and whenever Settings is opened, the app reads `https://akadventure.net/apps/latest.json` and compares `versionCode` with the installed build. If a newer version exists, a small dismissible banner on the main screen says "Update available: vX", and Settings shows an **Update now** button. Settings and the update screen also have **Check for updates** and a link to the GitHub releases page as a manual fallback. Update now downloads the APK with a progress bar, checks its SHA-256 against the manifest and checks that it is signed with the same certificate, then opens the Android installer. Android asks you to confirm the install; nothing installs by itself. If the phone has not allowed this app to install apps, the app explains and opens that setting (returning after allowing it continues), and it offers the browser download page if the installer cannot be opened. The manifest is generated by `tools/publish-release.sh`.
 
- Also in 1.3.11: the aviation section (PAFA card, airport search and flight plan) moved lower, after the webcams, and a switch turns it on or off (default on): at the bottom of the web page and iPhone web app under Display options, and in the Android app's Settings. **TFRs:** the airport view lists active and upcoming Temporary Flight Restrictions within 30 nm of the airport, and the flight plan flags TFRs at the origin, destination and within 20 nm of the route, adds them to the red/yellow/green summary and draws their outlines on the route map. Each TFR shows its NOTAM id, type, effective and expiry times (Alaska time), altitude range and area. Source: FAA TFR data (tfr.faa.gov list and per-TFR XML), cached server-side.
+Also in 1.3.11: the aviation section (PAFA card, airport search and flight plan) moved lower, after the webcams, and a switch turns it on or off (default on): at the bottom of the web page and iPhone web app under Display options, and in the Android app's Settings. **TFRs:** the airport view lists active and upcoming Temporary Flight Restrictions within 30 nm of the airport, and the flight plan flags TFRs at the origin, destination and within 20 nm of the route, adds them to the red/yellow/green summary and draws their outlines on the route map. Each TFR shows its NOTAM id, type, effective and expiry times (Alaska time), altitude range and area. Source: FAA TFR data (tfr.faa.gov list and per-TFR XML), cached server-side.
 
 **What's new in 1.3.10:** **Estimated temperatures for outlying areas** (Fox, Ester, Salcha, Two Rivers, Chena Hot Springs Rd, Chena Ridge, Harding Lake) that have no live station of their own. For each area the publisher averages nearby official and personal (CWOP, APRS, Ambient) stations after removing bad ones: stations within 8 mi (widening to 12, then 15 mi until at least 3 usable stations are found), readings older than 2 hours dropped, stations whose known elevation differs from the area's by more than 400 ft dropped (ridges sit above the winter inversion), then outliers dropped by modified z-score (MAD, |z| > 3.5, with a 1 F MAD floor). The estimate is the mean of what remains, shown as "~-0.3°F (est. from 21 nearby stations)" with the station count, number dropped, range, spread and a confidence hint. With fewer than 3 usable stations the area keeps the nearest-station display. Estimates appear in the Coldest list and the area cards on the web page, the iPhone web app (which also gets an Around Fairbanks card) and the Android app. The algorithm is in `generator/regional.py`.
 
@@ -118,28 +159,32 @@ The full Fairbanks weather page is at [https://akadventure.net/fairbanks-weather
 
 ## Data sources and credits
 
-Conditions, forecasts, and alerts come from public sources. This project is not affiliated with the agencies below.
+Conditions, forecasts, and alerts come from public sources. This project is not affiliated with the agencies and services below.
 
-- [National Weather Service](https://www.weather.gov/) / [api.weather.gov](https://api.weather.gov/)
+- [National Weather Service](https://www.weather.gov/) / [api.weather.gov](https://api.weather.gov/) (observations, forecasts, alerts)
 - NOAA [Space Weather Prediction Center](https://www.swpc.noaa.gov/) (Kp and OVATION aurora guidance)
-- NOAA [Aviation Weather Center](https://aviationweather.gov/) (METARs)
+- NOAA [Aviation Weather Center](https://aviationweather.gov/) (METAR, TAF, PIREP, SIGMET, AIRMET, G-AIRMET and CWA)
+- [FreeFlightMap](https://freeflightmap.com/) NOTAMs (from FAA NOTAM data)
+- [FAA Temporary Flight Restrictions](https://tfr.faa.gov/) (TFR list and per-TFR details)
+- [OurAirports](https://ourairports.com/data/) airport list (public domain), used for airport search
 - NOAA Regional Climate Centers [ACIS](http://www.rcc-acis.org/)
 - [Alaska Department of Environmental Conservation](https://dec.alaska.gov/) air quality
 - [CWOP](https://www.wxqa.com/) / NOAA MADIS and [APRS-IS](https://www.aprs-is.net/) citizen and amateur-radio weather stations (unofficial)
 - [Ambient Weather Network](https://ambientweather.net/) public stations (unofficial; locations rounded to about 1 km)
-- FAA and University of Alaska Fairbanks webcams
+- [FAA WeatherCams](https://weathercams.faa.gov/) and University of Alaska Fairbanks webcams (Poker Flat all-sky camera); explore.org aurora cam and Alaska 511 road cameras as links
+- [Leaflet](https://leafletjs.com/) and [OpenStreetMap](https://www.openstreetmap.org/copyright) map tiles for the station map and the flight plan route map
 
 A wider community station list is also maintained by [Swingley Development](https://swingleydev.com/weather/local_weather.php); this app fetches weather from the sources above, not from that page.
 
 ## Privacy
 
-No accounts, no ads, and no tracking. The Android app does not require a login. Optional location in Settings is used only to label a nearby CWOP home station if you turn that feature on.
+No accounts, no ads, and no tracking. The Android app does not require a login. Location is optional and only used when you ask: to label a nearby CWOP home station if you turn that feature on, and for the **Near me** button on the station map. The Android update checker downloads the version list from akadventure.net; it sends no personal information.
 
 ## What’s in this repository
 
 - `android/` — native Android app and widget source (`net.akadventure.fairbanksweather`)
 - `generator/` — Python that builds the website, widget JSON, and iPhone web app
-- `screenshots/` — current app and widget renders
+- `screenshots/` — Android widget renders; `screenshots/images/` — mobile screenshots of the web page and iPhone web app
 
 See [android/BUILD.md](android/BUILD.md) if you want to compile the app yourself. Signing keys are not included.
 
