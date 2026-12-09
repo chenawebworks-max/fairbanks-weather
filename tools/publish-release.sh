@@ -15,7 +15,7 @@ BT="$HOME/android/sdk/build-tools/36.0.0"
 
 SHA=$(sha256sum "$APK" | cut -d' ' -f1)
 SIZE=$(stat -c %s "$APK")
-BADGE=$("$BT/aapt2" dump badging "$APK" | head -1)
+BADGE=$("$BT/aapt2" dump badging "$APK" | sed -n 1p)
 CODE=$(sed -n "s/.*versionCode='\([0-9]*\)'.*/\1/p" <<<"$BADGE")
 NAME=$(sed -n "s/.*versionName='\([^']*\)'.*/\1/p" <<<"$BADGE")
 [ "$NAME" = "$VER" ] || { echo "APK versionName ($NAME) does not match $VER"; exit 1; }
