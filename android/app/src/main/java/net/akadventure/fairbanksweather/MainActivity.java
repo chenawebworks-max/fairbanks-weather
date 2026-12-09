@@ -472,6 +472,14 @@ public class MainActivity extends AppCompatActivity {
             col.addView(section("7-day forecast", sevenDay(daily, celsius)));
         }
 
+        // Aviation (v1.3.12: just below the 7-day forecast; can be hidden in Settings, default on)
+        if (Prefs.p(this).getBoolean("show_aviation", true)) {
+            // PAFA aviation card (v1.3.6): flight category, decoded METAR, TAF line, NOTAM count; tap for details
+            View avc = aviationCard(d);
+            if (avc != null) col.addView(avc);
+            col.addView(airportSearchCard());   // v1.3.9: any-airport search and flight plan
+        }
+
         // Daylight
         JSONObject dl = d.optJSONObject("daylight");
         if (dl != null) {
@@ -517,14 +525,6 @@ public class MainActivity extends AppCompatActivity {
         // Live webcams (v1.3.5): stills copied by the server into /fairbanks-weather/cams/
         View cams = camsCard(d);
         if (cams != null) col.addView(cams);
-
-        // Aviation (v1.3.11: moved down here, after the webcams; can be hidden in Settings, default on)
-        if (Prefs.p(this).getBoolean("show_aviation", true)) {
-            // PAFA aviation card (v1.3.6): flight category, decoded METAR, TAF line, NOTAM count; tap for details
-            View avc = aviationCard(d);
-            if (avc != null) col.addView(avc);
-            col.addView(airportSearchCard());   // v1.3.9: any-airport search and flight plan
-        }
 
         // Wind chill
         if (cur.has("wind_chill_f")) {
@@ -1183,7 +1183,7 @@ public class MainActivity extends AppCompatActivity {
     private void showAbout() {
         new AlertDialog.Builder(this)
                 .setTitle("Fairbanks Weather")
-                .setMessage("Version 1.3.11\nby Chena Web Works\n\nData from the National Weather Service and other public sources listed on the Fairbanks Weather page. Observations are preliminary.")
+                .setMessage("Version 1.3.12\nby Chena Web Works\n\nData from the National Weather Service and other public sources listed on the Fairbanks Weather page. Observations are preliminary.")
                 .setPositiveButton("OK", null)
                 .setNeutralButton("Chena Web Works", (d, w) -> openChena())
                 .setNegativeButton("Releases on GitHub", (d, w) -> UpdateChecker.openUrl(this, UpdateChecker.RELEASES_URL))

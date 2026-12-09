@@ -307,7 +307,7 @@ JS = r"""
 """
 
 SW = r"""
-const CACHE='fbxw-app-v1.3.11';
+const CACHE='fbxw-app-v1.3.12';
 const SHELL=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./apple-touch-icon.png'];
 self.addEventListener('install', event=>{
   event.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()));
@@ -535,6 +535,7 @@ def render_app(data):
   <h2>7-day forecast</h2>
   {''.join(days)}
 </section>
+{av_prefs.wrap(sec_aviation(data) + chr(10) + sec_avsearch('../'))}
 <section class="card">
   <h2>Daylight</h2>
   <p>{dayl or '—'}</p>
@@ -548,7 +549,6 @@ def render_app(data):
   <div class="cams">{''.join(cams)}</div>
   <p class="muted">Stills are copied on our refresh cycle. FAA WeatherCams are for situational awareness only.</p>
 </section>
-{av_prefs.wrap(sec_aviation(data) + chr(10) + sec_avsearch('../'))}
 {wc}
 {av_prefs.switch_html()}
 <p class="foot">Sources: National Weather Service and other public feeds listed on the <a href="https://akadventure.net/fairbanks-weather/">Fairbanks Weather page</a>. Observations are preliminary.<br><a href="https://akadventure.net/">AK Adventure</a> · <a href="https://akadventure.net/aurora-viewing/">Northern Lights</a><br><span class="by"><a href="https://chenawebworks.com" rel="noopener">by Chena Web Works</a></span></p>

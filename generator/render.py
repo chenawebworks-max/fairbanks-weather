@@ -667,9 +667,9 @@ def render_page(d):
          "distribution": [
             {"@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": PAGE_URL + "data.json"},
             {"@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": PAGE_URL + "widget.json"}]}]}
-    jumps = [("#now", "Now"), ("#coldest", "Coldest now"), ("#home", "Home stations"), ("#areas", "Nearby"), ("#forecast", "7-day"), ("#alerts", "Alerts"),
+    jumps = [("#now", "Now"), ("#coldest", "Coldest now"), ("#home", "Home stations"), ("#areas", "Nearby"), ("#forecast", "7-day"), *([("#aviation", "Aviation")] if d.get("aviation") else []), ("#alerts", "Alerts"),
              ("#records", "Normals & records"), ("#daylight", "Daylight"), ("#hdd", "Degree days"), ("#snow", "Snow"),
-             ("#windchill", "Wind chill"), ("#air", "Air quality"), ("#aurora", "Aurora"), ("#cams", "Webcams"), *([("#aviation", "Aviation")] if d.get("aviation") else []),
+             ("#windchill", "Wind chill"), ("#air", "Air quality"), ("#aurora", "Aurora"), ("#cams", "Webcams"),
              ("#history", "Past 7 days"), ("#stations", "Area stations")]
     body = "\n".join([
         sec_widget(d),
@@ -679,13 +679,13 @@ def render_page(d):
         '<nav class="jump" aria-label="Sections">' + "".join(f'<a href="{h}">{e(t)}</a>' for h, t in jumps) + '</nav>',
         sec_alerts(d),
         sec_daily(d),
+        av_prefs.wrap(sec_aviation(d) + "\n" + sec_avsearch("")),  # v1.3.12: just below the 7-day forecast
         '<div class="grid c2">' + sec_climate(d) + sec_daylight(d) + '</div>',
         sec_hdd(d),
         '<div class="grid c2">' + sec_snow(d) + sec_windchill(d) + '</div>',
         sec_air(d),
         sec_aurora(d),
         sec_cams(d),
-        av_prefs.wrap(sec_aviation(d) + "\n" + sec_avsearch("")),
         sec_charts(d),
         sec_stations(d),
         av_prefs.switch_html(),
@@ -725,7 +725,7 @@ def render_page(d):
 <span class="hint alt">On iPhone, open the app in Safari and add it to your Home Screen. On Android, download the app for home-screen widgets.</span></div>
 <a class="dl apk" href="https://akadventure.net/apps/fairbanks-weather.apk" rel="nofollow" download>Download</a>
 <a class="dl ios" href="https://akadventure.net/fairbanks-weather/app/">Open app</a>
-<a class="gh" href="https://github.com/chenawebworks-max/fairbanks-weather/releases/tag/v1.3.11">GitHub v1.3.11</a>
+<a class="gh" href="https://github.com/chenawebworks-max/fairbanks-weather/releases/tag/v1.3.12">GitHub v1.3.12</a>
 <button type="button" class="x" id="appban-x" aria-label="Dismiss">&times;</button>
 </aside>
 {body}
