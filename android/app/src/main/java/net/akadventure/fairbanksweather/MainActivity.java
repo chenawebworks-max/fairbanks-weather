@@ -238,6 +238,7 @@ public class MainActivity extends AppCompatActivity {
     @Override protected void onResume() {
         super.onResume();
         renderFromCache();
+        UpdateChecker.maybeCheckDaily(this);   // v1.3.11: look for a newer app version at most once a day
         RefreshWorker.ensureScheduled(this);
         if (WeatherData.isStale(this)) refresh(false);
     }
@@ -288,6 +289,8 @@ public class MainActivity extends AppCompatActivity {
         if (cur == null) cur = new JSONObject();
         String place = cur.optString("station", "Fairbanks, Alaska");
         if (Prefs.locationMode(this) == 2) place = Prefs.stationName(this) + " (" + Prefs.stationId(this) + ")";
+        View upd = updateBanner();
+        if (upd != null) col.addView(upd);
         col.addView(tv(place, 14, 0xFFB9D3DF));
 
         // Current card: sky is an ImageView behind wrap-content text (a PNG background
@@ -335,10 +338,6 @@ public class MainActivity extends AppCompatActivity {
         now.addView(skyFrame);
         col.addView(now);
 
-        // PAFA aviation card (v1.3.6): flight category, decoded METAR, TAF line, NOTAM count; tap for details
-        View avc = aviationCard(d);
-        if (avc != null) col.addView(avc);
-        col.addView(airportSearchCard());   // v1.3.9: any-airport search and flight plan
 
         // Aurora directly under current conditions, before Next hours
         View aurora = auroraCard(d);
@@ -518,6 +517,14 @@ public class MainActivity extends AppCompatActivity {
         // Live webcams (v1.3.5): stills copied by the server into /fairbanks-weather/cams/
         View cams = camsCard(d);
         if (cams != null) col.addView(cams);
+
+        // Aviation (v1.3.11: moved down here, after the webcams; can be hidden in Settings, default on)
+        if (Prefs.p(this).getBoolean("show_aviation", true)) {
+            // PAFA aviation card (v1.3.6): flight category, decoded METAR, TAF line, NOTAM count; tap for details
+            View avc = aviationCard(d);
+            if (avc != null) col.addView(avc);
+            col.addView(airportSearchCard());   // v1.3.9: any-airport search and flight plan
+        }
 
         // Wind chill
         if (cur.has("wind_chill_f")) {
@@ -1176,9 +1183,38 @@ public class MainActivity extends AppCompatActivity {
     private void showAbout() {
         new AlertDialog.Builder(this)
                 .setTitle("Fairbanks Weather")
-                .setMessage("Version 1.3.10\nby Chena Web Works\n\nData from the National Weather Service and other public sources listed on the Fairbanks Weather page. Observations are preliminary.")
+                .setMessage("Version 1.3.11\nby Chena Web Works\n\nData from the National Weather Service and other public sources listed on the Fairbanks Weather page. Observations are preliminary.")
                 .setPositiveButton("OK", null)
                 .setNeutralButton("Chena Web Works", (d, w) -> openChena())
+                .setNegativeButton("Releases on GitHub", (d, w) -> UpdateChecker.openUrl(this, UpdateChecker.RELEASES_URL))
                 .show();
+    }
+
+    // ---- update banner (v1.3.11): unobtrusive, only when the manifest lists a newer versionCode ----
+    private View updateBanner() {
+        final UpdateChecker.Info i = UpdateChecker.cached(this);
+        if (!UpdateChecker.available(this, i) || UpdateChecker.dismissed(this, i)) return null;
+        LinearLayout b = new LinearLayout(this);
+        b.setOrientation(LinearLayout.HORIZONTAL);
+        b.setGravity(Gravity.CENTER_VERTICAL);
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(0xFF123A24); bg.setCornerRadius(dp(12)); bg.setStroke(dp(1), 0xFF2F6B49);
+        b.setBackground(bg);
+        b.setPadding(dp(12), dp(6), dp(6), dp(6));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
+        lp.topMargin = dp(4); lp.bottomMargin = dp(8);
+        b.setLayoutParams(lp);
+        TextView t = tv("Update available: v" + i.versionName, 14, 0xFFC9F0D8);
+        t.setLayoutParams(new LinearLayout.LayoutParams(0, -2, 1));
+        b.addView(t);
+        android.widget.Button go = new android.widget.Button(this);
+        go.setText("View"); go.setAllCaps(false);
+        go.setOnClickListener(v -> startActivity(new Intent(this, UpdateActivity.class)));
+        b.addView(go);
+        android.widget.Button x = new android.widget.Button(this);
+        x.setText("\u2715"); x.setAllCaps(false); x.setContentDescription("Dismiss update notice");
+        x.setOnClickListener(v -> { UpdateChecker.dismiss(this, i); renderFromCache(); });
+        b.addView(x);
+        return b;
     }
 }

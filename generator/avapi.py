@@ -11,6 +11,7 @@ import datetime as dt, fcntl, hashlib, json, math, os, re, sys, time
 import requests
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import aviation as av
+import tfr as tfr_mod
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 STATE = os.environ.get("FBXW_BASE", "/opt/fbx-weather") + "/state"
@@ -426,6 +427,16 @@ def alaska_airmets(hz, t0, t1):
 def in_alaska(lat, lon):
     return lat > 51 and (lon < -129.5 or lon > 170)
 
+
+def _tfr_point(a, now):
+    try:
+        tfrs, ok = tfr_mod.load_all()
+        if not ok:
+            return {"ok": False, "items": []}
+        return {"ok": True, "items": tfr_mod.near_point(a["lat"], a["lon"], now, now + dt.timedelta(hours=6), 30.0, tfrs)}
+    except Exception:
+        return {"ok": False, "items": []}
+
 # ------------------------------------------------------------------ airport view
 def airport_wx(ident, now=None):
     now = now or dt.datetime.now(dt.timezone.utc)
@@ -462,6 +473,7 @@ def airport_wx(ident, now=None):
         "category": cat, "category_name": av.CAT_NAMES.get(cat, ""), "metar": m, "metar_age_min": age, "recent": recent,
         "metar_from": note_m, "taf": t, "taf_from": note_t, "notams": notams_for(a, now), "pireps": pireps_near(a, now),
         "nws": nws_alerts(a["lat"], a["lon"], now), "hazards": haz, "alaska_airmets": ak,
+        "tfrs": _tfr_point(a, now),
         "disclaimer": DISCLAIMER,
     }
 
@@ -622,6 +634,14 @@ def plan(req, now=None):
             reasons.append({"level": r["level"], "text": f"{e['airport'].get('id') or e['airport']['name']} ({e['label'].lower()}): {r['text']}"})
     for h in along:
         reasons.append({"level": h["level"], "text": h["title"] + " near the route"})
+    try:
+        tfr_res = tfr_mod.along_route(allpts, [("the origin", o), ("the destination", d)], dep, eta + dt.timedelta(hours=1))
+    except Exception:
+        tfr_res = {"ok": False, "items": [], "unmapped": []}
+    for t in tfr_res.get("items", []):
+        reasons.append({"level": t["level"], "text": f"TFR {t['id']} ({t['type']}{', upcoming' if t['status'] == 'upcoming' else ''}): {t['where']}"})
+    if not tfr_res.get("ok"):
+        reasons.append({"level": "yellow", "text": "TFR data unavailable right now; check tfr.faa.gov"})
     if ak:
         reasons.append({"level": "yellow", "text": "Alaska AIRMETs active in the region (" + ", ".join(ak) + "); areas not available here, check AAWU"})
     top = "green"
@@ -640,7 +660,7 @@ def plan(req, now=None):
         "arrive": arr_when.isoformat(timespec="minutes") if ete_min is not None else None,
         "arrive_ak": av.fmt_time(arr_when) if ete_min is not None else None,
         "overall": {"level": top, "headline": headline, "reasons": reasons},
-        "ends": ends, "along": along, "alaska_airmets": ak,
+        "ends": ends, "along": along, "alaska_airmets": ak, "tfrs": tfr_res,
         "disclaimer": DISCLAIMER,
     }
 

@@ -193,6 +193,7 @@ JS = r"""
 
 from av_ui import sec_aviation, CSS as AV_CSS
 from av_search import sec_avsearch, AVS_CSS
+import av_prefs
 from ui_extras import EXTRA_CSS, EXTRA_JS, sec_hero, sec_coldest, sec_areas, sec_cams, sec_hdd, sec_gauges
 from ui_extras import HOME_CSS, HOME_JS, sec_home, t1
 from ui_extras import sec_aurora as sec_aurora  # colorful aurora (overrides name if used below)
@@ -202,7 +203,7 @@ CSS = CSS + G.EXTRA_CSS
 CSS = CSS + (Path(__file__).with_name('theme.css')).read_text()
 CSS = CSS + HOME_CSS
 CSS = CSS + ALERT_CSS
-CSS = CSS + AV_CSS + AVS_CSS
+CSS = CSS + AV_CSS + AVS_CSS + av_prefs.AV_CSS
 JS = EXTRA_JS + HOME_JS
 
 def icon_for(slug, night=None):
@@ -666,14 +667,12 @@ def render_page(d):
          "distribution": [
             {"@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": PAGE_URL + "data.json"},
             {"@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": PAGE_URL + "widget.json"}]}]}
-    jumps = [("#now", "Now"), *([("#aviation", "Aviation")] if d.get("aviation") else []), ("#coldest", "Coldest now"), ("#home", "Home stations"), ("#areas", "Nearby"), ("#forecast", "7-day"), ("#alerts", "Alerts"),
+    jumps = [("#now", "Now"), ("#coldest", "Coldest now"), ("#home", "Home stations"), ("#areas", "Nearby"), ("#forecast", "7-day"), ("#alerts", "Alerts"),
              ("#records", "Normals & records"), ("#daylight", "Daylight"), ("#hdd", "Degree days"), ("#snow", "Snow"),
-             ("#windchill", "Wind chill"), ("#air", "Air quality"), ("#aurora", "Aurora"), ("#cams", "Webcams"),
+             ("#windchill", "Wind chill"), ("#air", "Air quality"), ("#aurora", "Aurora"), ("#cams", "Webcams"), *([("#aviation", "Aviation")] if d.get("aviation") else []),
              ("#history", "Past 7 days"), ("#stations", "Area stations")]
     body = "\n".join([
         sec_widget(d),
-        sec_aviation(d),
-        sec_avsearch(""),
         sec_coldest(d),
         sec_home(d),
         sec_areas(d),
@@ -686,8 +685,10 @@ def render_page(d):
         sec_air(d),
         sec_aurora(d),
         sec_cams(d),
+        av_prefs.wrap(sec_aviation(d) + "\n" + sec_avsearch("")),
         sec_charts(d),
         sec_stations(d),
+        av_prefs.switch_html(),
     ])
     nav = "".join(f'<a href="{u}">{e(t)}</a>' for u, t in NAV)
     return f'''<!doctype html>
@@ -707,6 +708,7 @@ def render_page(d):
 <meta name="twitter:description" content="{e(desc)}">
 <meta name="twitter:image" content="https://akadventure.net/fairbanks-weather/og.jpg">
 <link rel="icon" href="/fairbanks-weather/favicon.svg" type="image/svg+xml">
+{av_prefs.AV_HEAD}
 <script type="application/ld+json">{json.dumps(ld, separators=(",", ":"))}</script>
 <style>{CSS}</style>
 <script>(function(){{try{{if(localStorage.getItem('fbxw-app-banner')==='off')document.documentElement.classList.add('wx-app-off')}}catch(e){{}}var ua=navigator.userAgent||'';if(/Android/i.test(ua)&&!/Windows/i.test(ua))document.documentElement.classList.add('wx-android');else if(/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))document.documentElement.classList.add('wx-ios');if(window.navigator.standalone||(window.matchMedia&&window.matchMedia('({{display-mode: standalone}})').matches))document.documentElement.classList.add('wx-standalone','wx-app-off');try{{if(localStorage.getItem('fbxw-home-stations')==='on')document.documentElement.classList.add('home-on')}}catch(e){{}}}})();</script>
@@ -723,7 +725,7 @@ def render_page(d):
 <span class="hint alt">On iPhone, open the app in Safari and add it to your Home Screen. On Android, download the app for home-screen widgets.</span></div>
 <a class="dl apk" href="https://akadventure.net/apps/fairbanks-weather.apk" rel="nofollow" download>Download</a>
 <a class="dl ios" href="https://akadventure.net/fairbanks-weather/app/">Open app</a>
-<a class="gh" href="https://github.com/chenawebworks-max/fairbanks-weather/releases/tag/v1.3.10">GitHub v1.3.10</a>
+<a class="gh" href="https://github.com/chenawebworks-max/fairbanks-weather/releases/tag/v1.3.11">GitHub v1.3.11</a>
 <button type="button" class="x" id="appban-x" aria-label="Dismiss">&times;</button>
 </aside>
 {body}
@@ -733,6 +735,7 @@ def render_page(d):
 <p><a href="https://akadventure.net/">AK Adventure</a> · <a href="https://akadventure.net/aurora-viewing/">Northern Lights</a> · <a href="https://akridereport.akadventure.net/">Alaska Ride Report</a> · <a href="/fairbanks-weather/data.json">Weather data (JSON)</a> · <a href="https://github.com/chenawebworks-max/fairbanks-weather">GitHub</a></p>
 <p class="byline"><a href="https://chenawebworks.com" rel="noopener">by Chena Web Works</a></p>
 </div></footer>
+<script>{av_prefs.AV_JS}</script>
 <script>{JS}</script>
 </body></html>'''
 

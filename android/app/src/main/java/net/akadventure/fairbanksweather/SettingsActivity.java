@@ -81,8 +81,46 @@ public class SettingsActivity extends AppCompatActivity {
         dark.setOnCheckedChangeListener((b1, on) -> Prefs.p(this).edit().putBoolean("widget_dark", on).apply());
         col.addView(dark);
 
+        MaterialSwitch avOn = new MaterialSwitch(this);
+        avOn.setText("Show aviation section (PAFA weather, airport search, flight plan)");
+        avOn.setChecked(Prefs.p(this).getBoolean("show_aviation", true));
+        avOn.setTextColor(0xFFF2F8FB);
+        avOn.setOnCheckedChangeListener((b2, on) -> Prefs.p(this).edit().putBoolean("show_aviation", on).apply());
+        LinearLayout.LayoutParams avlp = new LinearLayout.LayoutParams(-1, -2);
+        avlp.topMargin = dp(14);
+        col.addView(avOn, avlp);
+
+        // ---- App updates (v1.3.11) ----
+        label(col, "App updates");
+        final TextView updStatus = new TextView(this);
+        updStatus.setTextColor(0xFFB9D3DF);
+        updStatus.setTextSize(14);
+        col.addView(updStatus);
+        final MaterialButton updBtn = new MaterialButton(this);
+        updBtn.setText("Update now");
+        updBtn.setAllCaps(false);
+        updBtn.setVisibility(android.view.View.GONE);
+        updBtn.setOnClickListener(v -> {
+            Intent i = new Intent(this, UpdateActivity.class);
+            i.putExtra(UpdateActivity.EXTRA_AUTO_START, true);
+            startActivity(i);
+        });
+        col.addView(updBtn);
+        MaterialButton chk = new MaterialButton(this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle);
+        chk.setText("Check for updates");
+        chk.setAllCaps(false);
+        chk.setOnClickListener(v -> startActivity(new Intent(this, UpdateActivity.class)));
+        col.addView(chk);
+        MaterialButton rel = new MaterialButton(this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle);
+        rel.setText("All releases on GitHub");
+        rel.setAllCaps(false);
+        rel.setOnClickListener(v -> UpdateChecker.openUrl(this, UpdateChecker.RELEASES_URL));
+        col.addView(rel);
+        updateViews = new Object[]{updStatus, updBtn};
+        showUpdateStatus();
+
         TextView note = new TextView(this);
-        note.setText("Version 1.3.10, by Chena Web Works (chenawebworks.com). Data from the National Weather Service and other public sources listed on akadventure.net/fairbanks-weather/. Widgets open this app. After installing over 1.0.0, add the small, medium or large widget again if one still says it couldn’t be added.");
+        note.setText("Version 1.3.11, by Chena Web Works (chenawebworks.com). Data from the National Weather Service and other public sources listed on akadventure.net/fairbanks-weather/. Widgets open this app. After installing over 1.0.0, add the small, medium or large widget again if one still says it couldn’t be added.");
         note.setTextColor(0xFFB9D3DF);
         note.setPadding(0, dp(16), 0, 0);
         col.addView(note);
@@ -112,4 +150,49 @@ public class SettingsActivity extends AppCompatActivity {
         return b;
     }
     private int dp(int d){ return Math.round(d * getResources().getDisplayMetrics().density); }
+
+    Object[] updateViews;
+
+    @Override protected void onResume() {
+        super.onResume();
+        showUpdateStatus();
+    }
+
+    /** Shows the installed version and whether a newer one is known; refreshes the manifest every time Settings opens. */
+    void showUpdateStatus() {
+        if (updateViews == null) return;
+        final TextView st = (TextView) updateViews[0];
+        final MaterialButton btn = (MaterialButton) updateViews[1];
+        String me = UpdateChecker.installedName(this);
+        UpdateChecker.Info known = UpdateChecker.cached(this);
+        if (UpdateChecker.available(this, known)) {
+            st.setText("Installed: v" + me + "\nUpdate available: v" + known.versionName);
+            st.setTextColor(0xFF7FE0A8);
+            btn.setText("Update now: v" + known.versionName);
+            btn.setVisibility(android.view.View.VISIBLE);
+        } else {
+            st.setText("Installed: v" + me + (known != null ? "\nUp to date." : ""));
+            st.setTextColor(0xFFB9D3DF);
+            btn.setVisibility(android.view.View.GONE);
+        }
+        new Thread(() -> {
+            try {
+                UpdateChecker.Info i = UpdateChecker.checkNow(getApplicationContext());
+                runOnUiThread(() -> {
+                    if (UpdateChecker.available(this, i)) {
+                        st.setText("Installed: v" + me + "\nUpdate available: v" + i.versionName);
+                        st.setTextColor(0xFF7FE0A8);
+                        btn.setText("Update now: v" + i.versionName);
+                        btn.setVisibility(android.view.View.VISIBLE);
+                    } else {
+                        st.setText("Installed: v" + me + "\nUp to date. Latest is v" + i.versionName + ".");
+                        st.setTextColor(0xFFB9D3DF);
+                        btn.setVisibility(android.view.View.GONE);
+                    }
+                });
+            } catch (Exception e) {
+                runOnUiThread(() -> { if (known == null) st.setText("Installed: v" + me + "\nCould not check for updates right now."); });
+            }
+        }).start();
+    }
 }

@@ -212,6 +212,19 @@ table.legs td,table.legs th{padding:5px 6px;border-bottom:1px solid rgba(127,127
     if(n.stale) s+=' <span class="ok">(last good copy from '+esc(n.fetched_ak)+')</span>';
     return s;
   }
+  function tfrHtml(t){
+    var up=t.status==='upcoming';
+    return '<div class="n r'+(t.level==='red'&&!up?0:1)+'"><div class="nh"><span class="flag'+(t.level==='red'&&!up?'':' y')+'">TFR'+(up?' · UPCOMING':'')+'</span> '+esc(t.id)+' · '+esc(t.type)+(t.cfr?' · '+esc(t.cfr):'')+'</div>'
+      +'<div class="nt">'+esc(t.area)+(t.where?'<br><b>'+esc(t.where)+'</b>':'')+'</div>'
+      +'<div class="nm">Effective '+esc(t.effective_ak||'—')+' · Expires '+esc(t.expires_ak||'—')+(t.altitudes?' · Altitude '+esc(t.altitudes):'')+' · <a href="'+esc(t.url)+'" target="_blank" rel="noopener">FAA TFR page</a></div></div>';
+  }
+  var TFR_NOTE='<p class="src">TFR data from the FAA (<a href="https://tfr.faa.gov/" target="_blank" rel="noopener">tfr.faa.gov</a>) can lag behind the official NOTAM system and some TFRs have no map outline here. Always check official sources.</p>';
+  function tfrBlock(tr, scope){
+    if(!tr||tr.ok===false) return '<h3>TFRs</h3><p class="ln">TFR data unavailable right now. Check <a href="https://tfr.faa.gov/" target="_blank" rel="noopener">tfr.faa.gov</a>.</p>'+TFR_NOTE;
+    var it=tr.items||[];
+    var h='<h3>TFRs ('+scope+')</h3>'+(it.length?it.map(tfrHtml).join(''):'<p class="ln ok">No active or upcoming TFRs found '+esc(scope)+'.</p>');
+    return h+TFR_NOTE;
+  }
   function nwsHtml(nws){
     if(!nws||nws.ok===false) return '<p class="ln ok"><b>NWS alerts</b> unavailable right now</p>';
     if(!nws.items.length) return '<p class="ln ok"><b>NWS alerts</b> none active at this location</p>';
@@ -245,6 +258,8 @@ table.legs td,table.legs th{padding:5px 6px;border-bottom:1px solid rgba(127,127
     h+='<p class="ln"><b>NWS alerts</b> '+(d.nws&&d.nws.ok===false?'unavailable right now':(nw.length?nw.map(function(x){return '<span class="flag'+((x.severity==='Severe'||x.severity==='Extreme'||/Warning/.test(x.event||''))?'':' y')+'">'+esc(x.event)+'</span>';}).join(''):'<span class="ok">none active</span>'))+'</p>';
     if((d.hazards||[]).length) h+='<p class="ln"><b>SIGMET/CWA/G-AIRMET here</b> '+d.hazards.map(function(x){return '<span class="flag'+(x.level==='red'?'':' y')+'">'+esc(x.kind)+'</span>';}).join('')+'</p>';
     if((d.alaska_airmets||[]).length) h+='<p class="ln"><b>Alaska AIRMETs active</b> '+esc(d.alaska_airmets.join(', '))+' <span class="ok">(areas not in this feed; see <a href="https://aawu.arh.noaa.gov/" target="_blank" rel="noopener">AAWU</a>)</span></p>';
+    var tf_=(d.tfrs&&d.tfrs.items)||[];
+    h+='<p class="ln"><b>TFRs</b> '+(d.tfrs&&d.tfrs.ok===false?'unavailable right now':(tf_.length?tf_.map(function(x){return '<span class="flag'+(x.level==='red'&&x.status!=='upcoming'?'':' y')+'">'+esc(x.id)+' '+esc(x.type)+(x.status==='upcoming'?' (upcoming)':'')+'</span>';}).join(''):'<span class="ok">none active or upcoming within 30 nm</span>'))+'</p>';
     var pr=d.pireps||[]; var pf=pr.filter(function(x){return x.flags&&x.flags.length;});
     h+='<p class="ln"><b>PIREPs</b> '+pr.length+' in the last 3 hours within 75 nm'+(pf.length?' · <span class="flag y">'+pf.length+' with turbulence/ice/urgent</span>':'')+'</p>';
     h+='<details class="more"'+(EMBED?'':' open')+'><summary>Details: METAR, TAF, NOTAMs, PIREPs and alerts</summary>';
@@ -258,6 +273,7 @@ table.legs td,table.legs th{padding:5px 6px;border-bottom:1px solid rgba(127,127
     h+=notamsHtml(n);
     h+='<h3>NWS alerts</h3>'+nwsHtml(d.nws);
     if((d.hazards||[]).length) h+='<h3>SIGMETs, CWAs and G-AIRMETs here</h3>'+hazHtml(d.hazards);
+    h+=tfrBlock(d.tfrs,'within 30 nm of this airport');
     h+='<h3>Pilot reports (last 3 hours, 75 nm)</h3>';
     h+=pr.length?pr.map(function(p){return '<div class="item">'+(p.flags||[]).map(function(f){return '<span class="flag y">'+esc(f)+'</span>';}).join('')+'<b>'+esc(p.time_ak||'')+'</b>'+(p.distance_nm!=null?' · '+p.distance_nm+' nm away':'')+'<small>'+esc(p.raw)+'</small></div>';}).join(''):'<p class="ln ok">None reported.</p>';
     h+='</details>';
@@ -322,7 +338,17 @@ table.legs td,table.legs th{padding:5px 6px;border-bottom:1px solid rgba(127,127
       var lon=r.lon; if(path.length){ /* match unwrapped line */ }
       L.marker([r.lat,r.lon],{icon:ic,title:r.id||r.name}).addTo(rmap).bindPopup('<b>'+esc(r.id||r.name)+'</b><br>'+esc(r.fix?'waypoint':r.name));
     });
-    rmap.fitBounds(line.getBounds().pad(0.2));
+    var tb=line.getBounds();
+    ((p.tfrs&&p.tfrs.items)||[]).forEach(function(t){
+      (t.polys||[]).forEach(function(poly){
+        var ll=poly.map(function(x){return [x[0],x[1]];});
+        var c=t.status==='upcoming'?'#f59e0b':'#dc2626';
+        var pg=L.polygon(ll,{color:c,weight:2,fillColor:c,fillOpacity:.18,dashArray:t.status==='upcoming'?'6 5':null}).addTo(rmap);
+        pg.bindPopup('<b>TFR '+esc(t.id)+' · '+esc(t.type)+'</b><br>'+esc(t.area)+'<br>'+esc(t.altitudes||'')+'<br>Until '+esc(t.expires_ak||'—'));
+      });
+    });
+    ((p.tfrs&&p.tfrs.items)||[]).forEach(function(t){ (t.polys||[]).forEach(function(poly){ poly.forEach(function(x){ tb.extend([x[0],x[1]]); }); }); });
+    rmap.fitBounds(tb.pad(0.15));
     setTimeout(function(){ rmap.invalidateSize(); },50);
   }
   function renderPlan(p){
@@ -338,8 +364,9 @@ table.legs td,table.legs th{padding:5px 6px;border-bottom:1px solid rgba(127,127
     h+=p.ends.map(endHtml).join('');
     h+='<div class="card"><h3 style="margin-top:0"><span class="dot '+(p.along.some(function(x){return x.level==='red';})?'red':(p.along.length||(p.alaska_airmets||[]).length?'yellow':'green'))+'"></span>Along the route</h3>';
     h+=p.along.length?hazHtml(p.along):'<p class="ln ok">No SIGMETs, CWAs or G-AIRMETs within 20 nm of the route during the flight in the data checked.</p>';
+    h+=tfrBlock(p.tfrs,'at the origin, destination or within 20 nm of the route');
     if((p.alaska_airmets||[]).length) h+='<div class="warn">Alaska AIRMETs are active ('+esc(p.alaska_airmets.join(', '))+'). The feed has no outlines for Alaska AIRMETs and SIGMETs, so check the <a href="https://aawu.arh.noaa.gov/" target="_blank" rel="noopener">Alaska Aviation Weather Unit</a> for the areas.</div>';
-    h+='<p class="src">Waypoint weather, winds aloft, PIREPs along the route and TFRs are not included. Winds aloft and route PIREPs are in an official briefing.</p></div>';
+    h+='<p class="src">Waypoint weather, winds aloft and PIREPs along the route are not included. Winds aloft and route PIREPs are in an official briefing.</p></div>';
     h+='<div class="disc">'+esc(DISC)+'</div>'+sources(p.updated_ak);
     return h;
   }

@@ -3,6 +3,7 @@ import html, json, os, shutil
 from pathlib import Path
 from av_ui import sec_aviation, CSS as AV_CSS, JS as _AV_JS
 from av_search import sec_avsearch, AVS_CSS
+import av_prefs
 import est_ui
 from home_cap import net_label, age_text, css as _cap_css, JS as _CAP_JS
 from map_ui import MAP_CSS, MAP_JS, map_button, map_panel
@@ -231,7 +232,7 @@ html.home-off .home-only{display:none}
 .rowl .tm{color:var(--mut);font-size:.8rem}
 .rowl .badge-un{display:inline-block;font-size:.68rem;font-weight:700;color:#ffd48a;border:1px solid #6b5220;background:#3a2c12;border-radius:999px;padding:0 7px;margin-left:6px;vertical-align:middle}
 """
-CSS = CSS + _cap_css("html:not(.home-off)") + MAP_CSS + est_ui.EST_CSS + ".mapwrap .mapfoot a{color:#8fdcf2}"
+CSS = CSS + _cap_css("html:not(.home-off)") + MAP_CSS + av_prefs.AV_CSS + est_ui.EST_CSS + ".mapwrap .mapfoot a{color:#8fdcf2}"
 
 
 JS = r"""
@@ -306,7 +307,7 @@ JS = r"""
 """
 
 SW = r"""
-const CACHE='fbxw-app-v1.3.10';
+const CACHE='fbxw-app-v1.3.11';
 const SHELL=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./apple-touch-icon.png'];
 self.addEventListener('install', event=>{
   event.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()));
@@ -476,6 +477,7 @@ def render_app(data):
 <link rel="manifest" href="manifest.webmanifest">
 <style>{CSS}</style>
 <script>(function(){{var ua=navigator.userAgent||'';if(/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))document.documentElement.classList.add('wx-ios');if(window.navigator.standalone||(window.matchMedia&&window.matchMedia('({{display-mode: standalone}})').matches))document.documentElement.classList.add('wx-standalone');try{{if(localStorage.getItem('fbxw-home-stations')!=='on')document.documentElement.classList.add('home-off')}}catch(e){{}}}})();</script>
+{av_prefs.AV_HEAD}
 </head>
 <body>
 <header>
@@ -498,8 +500,6 @@ def render_app(data):
   <div class="hilo" id="hilo">H:{e(deg(w.get("today_high_f")))}  L:{e(deg(w.get("today_low_f")))}</div>
   <div class="upd" id="upd">Updated {e(gen)}</div>
 </section>
-{sec_aviation(data)}
-{sec_avsearch('../')}
 <section class="card aurora{e(au_class)}" id="aurora">
   <h2>Aurora forecast</h2>
   <div class="aurora-top">
@@ -548,8 +548,11 @@ def render_app(data):
   <div class="cams">{''.join(cams)}</div>
   <p class="muted">Stills are copied on our refresh cycle. FAA WeatherCams are for situational awareness only.</p>
 </section>
+{av_prefs.wrap(sec_aviation(data) + chr(10) + sec_avsearch('../'))}
 {wc}
+{av_prefs.switch_html()}
 <p class="foot">Sources: National Weather Service and other public feeds listed on the <a href="https://akadventure.net/fairbanks-weather/">Fairbanks Weather page</a>. Observations are preliminary.<br><a href="https://akadventure.net/">AK Adventure</a> · <a href="https://akadventure.net/aurora-viewing/">Northern Lights</a><br><span class="by"><a href="https://chenawebworks.com" rel="noopener">by Chena Web Works</a></span></p>
+<script>{av_prefs.AV_JS}</script>
 <script>{_CAP_JS}</script>
 <script>{MAP_JS}</script>
 <script>{JS}</script>

@@ -612,10 +612,10 @@ HOME_JS = r"""
   function on(){ try{ return localStorage.getItem(KEY)==='on'; }catch(e){ return false; } }
   function set(v){
     document.documentElement.classList.toggle('home-on', v);
-    document.querySelectorAll('.home-toggle input').forEach(function(i){ i.checked=v; i.setAttribute('aria-checked', v?'true':'false'); });
+    document.querySelectorAll('.home-toggle:not(.av-toggle) input').forEach(function(i){ i.checked=v; i.setAttribute('aria-checked', v?'true':'false'); });
     try{ localStorage.setItem(KEY, v?'on':'off'); }catch(e){}
   }
-  document.querySelectorAll('.home-toggle input').forEach(function(i){ i.addEventListener('change', function(){ set(i.checked); }); });
+  document.querySelectorAll('.home-toggle:not(.av-toggle) input').forEach(function(i){ i.addEventListener('change', function(){ set(i.checked); }); });
   set(on());
   window.addEventListener('storage', function(ev){ if(ev.key===KEY) set(on()); });
 })();
