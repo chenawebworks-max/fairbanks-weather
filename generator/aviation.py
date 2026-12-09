@@ -237,8 +237,8 @@ def _metar_view(m):
     v["summary"] = " · ".join(p for p in parts if p)
     return v
 
-def metars(session, log=None):
-    j = get_json(session, f"{AWC}/metar?ids={ICAO}&format=json&hours=6", log=log)
+def metars(session, log=None, icao=ICAO):
+    j = get_json(session, f"{AWC}/metar?ids={icao}&format=json&hours=6", log=log)
     if not j:
         return None, []
     rows = [m for m in j if m.get("obsTime")]
@@ -318,8 +318,8 @@ def taf_summary(periods, valid_to, now):
         s += f" · possible {temp[0]['category']} (TEMPO/PROB)"
     return s
 
-def taf(session, now, log=None):
-    j = get_json(session, f"{AWC}/taf?ids={ICAO}&format=json", log=log)
+def taf(session, now, log=None, icao=ICAO):
+    j = get_json(session, f"{AWC}/taf?ids={icao}&format=json", log=log)
     if not j:
         return None
     j = sorted(j, key=lambda x: x.get("issueTime") or "", reverse=True)

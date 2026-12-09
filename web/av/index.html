@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Aviation weather and flight plan · Fairbanks Weather</title>
+<meta name="theme-color" content="#0a1016">
+<link rel="stylesheet" href="../lib/leaflet-1.9.4/leaflet.css">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;background:#0a1016;color:#e8f3f7;font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{padding:10px 12px 28px;max-width:860px;margin:0 auto}
+body.embed{padding:4px 2px 10px}
+a{color:#8fdcf2}
+h1{font-size:1.2rem;margin:4px 0 8px}
+h2{font-size:1.1rem;margin:14px 0 6px}
+h3{font-size:1rem;margin:16px 0 6px}
+.tabs{display:flex;gap:6px;margin:6px 0 10px}
+.tab{flex:1;padding:9px 8px;border-radius:12px;border:1px solid #2d4a5c;background:#10293a;color:#e8f3f7;font:inherit;font-weight:700;cursor:pointer}
+.tab[aria-selected=true]{background:#1d6fa5;border-color:#1d6fa5;color:#fff}
+.field{position:relative;margin:0 0 8px}
+label.lb{display:block;font-size:.76rem;text-transform:uppercase;letter-spacing:.04em;opacity:.7;margin:0 0 3px}
+input[type=text],input[type=number],input[type=datetime-local],input[type=search]{width:100%;padding:11px 12px;border-radius:10px;border:1px solid #2d4a5c;background:#0f2230;color:#e8f3f7;font:inherit;font-size:16px}
+input:focus{outline:2px solid #5ccfe6;outline-offset:0}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.row2 .field{min-width:0}input[type=datetime-local]{min-width:0;max-width:100%}
+.btn{display:inline-block;padding:11px 16px;border-radius:12px;border:0;background:#1d6fa5;color:#fff;font:inherit;font-weight:750;cursor:pointer}
+.btn.sec{background:#10293a;border:1px solid #2d4a5c;color:#e8f3f7}
+.btn:disabled{opacity:.55}
+.sug{position:absolute;z-index:50;left:0;right:0;top:100%;margin:2px 0 0;padding:0;list-style:none;background:#10293a;border:1px solid #2d4a5c;border-radius:10px;max-height:290px;overflow:auto;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+.sug li{padding:8px 11px;border-bottom:1px solid rgba(127,127,127,.2);cursor:pointer}
+.sug li:last-child{border:0}
+.sug li.on,.sug li:hover{background:#1b3f57}
+.sug b{font-weight:800}.sug small{display:block;opacity:.75}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 4px;align-items:center}
+.chip{padding:4px 11px;border-radius:999px;border:1px solid #2d4a5c;background:#10293a;color:#e8f3f7;font:inherit;font-size:.85rem;font-weight:650;cursor:pointer}
+.chips .lbl{font-size:.78rem;opacity:.65}
+.pill{display:inline-block;padding:2px 12px;border-radius:999px;color:#fff;font-weight:800;font-size:.95rem;letter-spacing:.02em;vertical-align:middle;margin-left:6px}
+.vfr{background:#16a34a}.mvfr{background:#2563eb}.ifr{background:#dc2626}.lifr{background:#c026d3}.unk{background:#64748b}
+.sub{margin:2px 0 8px;font-size:.88rem;opacity:.8}
+.grid{list-style:none;margin:6px 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:6px 14px}
+.grid li{display:flex;flex-direction:column;min-width:0}
+.grid li span{font-size:.75rem;text-transform:uppercase;letter-spacing:.04em;opacity:.65}
+.grid li b{overflow-wrap:anywhere}
+.ln{margin:8px 0;line-height:1.4}
+.flag{display:inline-block;margin:0 4px 2px 0;padding:1px 9px;border-radius:999px;background:#b91c1c;color:#fff;font-size:.8rem;font-weight:700}
+.flag.y{background:#b45309}.flag.g{background:#475569}
+.ok{opacity:.8}
+.warn{margin:6px 0;padding:6px 10px;border-radius:8px;background:rgba(217,119,6,.2);font-size:.88rem}
+.card{background:#10293a;border:1px solid #1f4057;border-radius:14px;padding:10px 12px;margin:10px 0}
+details.more{margin-top:10px;border-top:1px solid rgba(127,127,127,.3);padding-top:8px}
+details.more>summary,details.sm>summary{cursor:pointer;font-weight:700;color:#8fdcf2}
+.raw{margin:4px 0 8px;padding:8px 10px;border-radius:8px;background:rgba(127,127,127,.18);font:12.5px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+dl.dec{margin:6px 0;display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:.92rem}
+dl.dec dt{opacity:.7}dl.dec dd{margin:0;overflow-wrap:anywhere}
+.item{padding:7px 0;border-bottom:1px solid rgba(127,127,127,.2);font-size:.9rem;overflow-wrap:anywhere}
+.item small{display:block;opacity:.7;font-size:.78rem;margin-top:2px}
+.per{margin:6px 0;padding:8px 10px;border-radius:10px;background:rgba(127,127,127,.14);font-size:.9rem}
+.per b{display:block;margin-bottom:2px}
+.n{margin:8px 0;padding:9px 11px;border-radius:10px;background:rgba(127,127,127,.14);border-left:5px solid #64748b}
+.n.r0{border-color:#dc2626}.n.r1{border-color:#f59e0b}.n.r2{border-color:#2563eb}
+.n .nh{font-size:.78rem;text-transform:uppercase;letter-spacing:.04em;opacity:.8;margin-bottom:3px}
+.n .nt{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.92rem;line-height:1.4}
+.n .nm{margin-top:5px;font-size:.78rem;opacity:.75}
+.src{font-size:.8rem;opacity:.75;margin:6px 0}
+.disc{margin:10px 0;padding:10px 12px;border-radius:10px;background:#7c2d12;border:2px solid #f59e0b;color:#fff;font-weight:800;font-size:.95rem;line-height:1.35}
+.disc a{color:#ffe3a3}
+.ovr{border-radius:14px;padding:12px 14px;margin:10px 0;color:#fff}
+.ovr.green{background:#166534}.ovr.yellow{background:#92400e}.ovr.red{background:#991b1b}
+.ovr .hd{font-size:1.15rem;font-weight:850}
+.ovr ul{margin:6px 0 0;padding-left:20px}
+.ovr li{margin:2px 0}
+.ovr li.red::marker{color:#fecaca}.ovr li.yellow::marker{color:#fde68a}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:baseline}
+.dot.green{background:#16a34a}.dot.yellow{background:#f59e0b}.dot.red{background:#dc2626}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:8px 0}
+.stat{background:#10293a;border:1px solid #1f4057;border-radius:12px;padding:8px 10px}
+.stat span{display:block;font-size:.72rem;text-transform:uppercase;letter-spacing:.04em;opacity:.65}
+.stat b{font-size:1.1rem}
+table.legs{width:100%;border-collapse:collapse;font-size:.9rem}
+table.legs td,table.legs th{padding:5px 6px;border-bottom:1px solid rgba(127,127,127,.25);text-align:left}
+#rmap{height:300px;border-radius:12px;margin:8px 0;background:#0f2230}
+.leaflet-control-attribution{font-size:10px}
+.spin{opacity:.8;padding:12px 4px}
+.err{margin:10px 0;padding:10px 12px;border-radius:10px;background:#7f1d1d;color:#fff}
+.mk{display:flex;align-items:center;justify-content:center;border-radius:50%;border:3px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.6);color:#fff;font-weight:800;font-size:11px}
+.embed .tabs{display:none}.emb-air #f-air,.emb-air #recent{display:none}
+</style>
+</head>
+<body>
+<h1 id="ttl">Aviation weather &amp; flight plan</h1>
+<div class="tabs" role="tablist">
+  <button class="tab" role="tab" id="t-air" aria-selected="true" type="button">Airport weather</button>
+  <button class="tab" role="tab" id="t-plan" aria-selected="false" type="button">Flight plan</button>
+</div>
+
+<section id="p-air">
+  <form id="f-air" autocomplete="off" role="search">
+    <div class="field">
+      <label class="lb" for="q">Airport (ICAO/FAA id, name or city)</label>
+      <input type="search" id="q" placeholder="PAFA, FAI, PANC, 2AK, Anchorage…" autocapitalize="characters" autocomplete="off" spellcheck="false" enterkeyhint="search">
+      <ul class="sug" id="s-q" hidden></ul>
+    </div>
+    <button class="btn" type="submit">Search</button>
+  </form>
+  <div class="chips" id="recent"></div>
+  <div id="air-out"></div>
+</section>
+
+<section id="p-plan" hidden>
+  <form id="f-plan" autocomplete="off">
+    <div class="row2">
+      <div class="field"><label class="lb" for="from">From</label><input type="text" id="from" placeholder="PAFA" autocapitalize="characters" autocomplete="off" spellcheck="false"><ul class="sug" id="s-from" hidden></ul></div>
+      <div class="field"><label class="lb" for="to">To</label><input type="text" id="to" placeholder="PANC" autocapitalize="characters" autocomplete="off" spellcheck="false"><ul class="sug" id="s-to" hidden></ul></div>
+    </div>
+    <div class="field"><label class="lb" for="via">Waypoints (optional): airport ids or lat,lon, separated by spaces or semicolons</label><input type="text" id="via" placeholder="PAGK; 62.5,-146.0" autocomplete="off" spellcheck="false"></div>
+    <div class="row2">
+      <div class="field"><label class="lb" for="dep">Departure (your device time)</label><input type="datetime-local" id="dep"></div>
+      <div class="field"><label class="lb" for="spd">Speed, kt (optional)</label><input type="number" id="spd" min="30" max="700" step="1" inputmode="numeric" placeholder="120"></div>
+    </div>
+    <button class="btn" type="submit" id="b-plan">Create flight plan</button>
+    <button class="btn sec" type="button" id="b-swap">Swap</button>
+    <button class="btn sec" type="button" id="b-now">Depart now</button>
+  </form>
+  <div id="plan-out"></div>
+</section>
+
+<script src="../lib/leaflet-1.9.4/leaflet.js"></script>
+<script>
+(function(){
+  var Q=new URLSearchParams(location.search);
+  var UNIT=Q.get('unit')==='C'?'C':'F';
+  var EMBED=Q.get('embed')==='1';
+  if(EMBED){ document.body.classList.add('embed'); document.getElementById('ttl').hidden=true; }
+  var API='../api/av.php';
+  var COL={VFR:'vfr',MVFR:'mvfr',IFR:'ifr',LIFR:'lifr'};
+  var DISC='Not for flight planning; get an official briefing (1-800-WX-BRIEF / 1800wxbrief.com).';
+  var $=function(id){return document.getElementById(id);};
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]);});}
+  function pill(c){return '<span class="pill '+(COL[c]||'unk')+'">'+esc(c||'—')+'</span>';}
+  function li(k,v){return '<li><span>'+esc(k)+'</span><b>'+esc(v)+'</b></li>';}
+  function dd(k,v){return '<dt>'+esc(k)+'</dt><dd>'+esc(v)+'</dd>';}
+  function store(k,v){try{if(v===undefined){return JSON.parse(localStorage.getItem(k));}localStorage.setItem(k,JSON.stringify(v));}catch(e){return null;}}
+  function fit(){ if(EMBED&&window.parent!==window){ try{ window.parent.postMessage({fbxwAv:1,h:Math.ceil(document.documentElement.scrollHeight)+4},'*'); }catch(e){} } }
+  if(window.ResizeObserver){ new ResizeObserver(fit).observe(document.body); }
+  function api(p){
+    var u=API+'?'+Object.keys(p).map(function(k){return encodeURIComponent(k)+'='+encodeURIComponent(p[k]);}).join('&');
+    return fetch(u,{cache:'no-store'}).then(function(r){return r.json().catch(function(){return {ok:false,error:'The server did not answer. Try again.'};});}).catch(function(){return {ok:false,error:'No connection. Check your network and try again.'};});
+  }
+  function tempText(m){ var v=UNIT==='C'?m.temp_c:m.temp_f; return v==null?'—':Math.round(v)+'°'+UNIT; }
+  function dewText(m){ var v=UNIT==='C'?m.dewpoint_c:m.dewpoint_f; return v==null?'—':Math.round(v)+'°'+UNIT; }
+
+  /* ---------- autocomplete ---------- */
+  function attach(input, list, onPick){
+    var t=null, items=[], sel=-1, seq=0;
+    function hide(){list.hidden=true;sel=-1;}
+    function draw(){
+      list.innerHTML=items.map(function(a,i){return '<li data-i="'+i+'" class="'+(i===sel?'on':'')+'"><b>'+esc(a.id)+'</b>'+(a.iata&&a.iata!==a.id?' · '+esc(a.iata):'')+(a.faa&&a.faa!==a.id&&a.faa!==a.iata?' · '+esc(a.faa):'')+'<small>'+esc(a.name)+(a.city?' — '+esc(a.city):'')+(a.state?', '+esc(a.state):'')+'</small></li>';}).join('');
+      list.hidden=!items.length;
+    }
+    function pick(i){ var a=items[i]; if(!a) return; hide(); onPick(a); }
+    input.addEventListener('input',function(){
+      clearTimeout(t); var v=input.value.trim();
+      if(v.length<2||/^-?\d/.test(v)){ hide(); return; }
+      t=setTimeout(function(){ var my=++seq; api({a:'search',q:v}).then(function(r){ if(my!==seq) return; items=(r&&r.results)||[]; sel=-1; draw(); }); },180);
+    });
+    input.addEventListener('keydown',function(e){
+      if(list.hidden) return;
+      if(e.key==='ArrowDown'){ sel=Math.min(items.length-1,sel+1); draw(); e.preventDefault(); }
+      else if(e.key==='ArrowUp'){ sel=Math.max(0,sel-1); draw(); e.preventDefault(); }
+      else if(e.key==='Enter'&&sel>=0){ pick(sel); e.preventDefault(); }
+      else if(e.key==='Escape'){ hide(); }
+    });
+    list.addEventListener('mousedown',function(e){ var l=e.target.closest('li'); if(l){ e.preventDefault(); pick(+l.getAttribute('data-i')); } });
+    list.addEventListener('touchend',function(e){ var l=e.target.closest('li'); if(l){ e.preventDefault(); pick(+l.getAttribute('data-i')); } });
+    input.addEventListener('blur',function(){ setTimeout(hide,150); });
+  }
+
+  /* ---------- recents ---------- */
+  function recents(){ return store('fbxw.av.recent')||[]; }
+  function addRecent(a){
+    var r=recents().filter(function(x){return x.id!==a.id;}); r.unshift({id:a.id,name:a.name}); store('fbxw.av.recent',r.slice(0,8)); drawRecent();
+  }
+  function drawRecent(){
+    var r=recents(), el=$('recent');
+    if(!r.length){ el.innerHTML=''; return; }
+    el.innerHTML='<span class="lbl">Recent:</span>'+r.map(function(x){return '<button type="button" class="chip" data-id="'+esc(x.id)+'" title="'+esc(x.name)+'">'+esc(x.id)+'</button>';}).join('')+'<button type="button" class="chip" id="clr" style="opacity:.7">Clear</button>';
+  }
+  $('recent').addEventListener('click',function(e){
+    var b=e.target.closest('button'); if(!b) return;
+    if(b.id==='clr'){ store('fbxw.av.recent',[]); drawRecent(); return; }
+    var id=b.getAttribute('data-id'); $('q').value=id; showAirport(id);
+  });
+
+  /* ---------- airport view ---------- */
+  function notamsHtml(n, limit){
+    if(n.ok===false) return '<p class="ln">NOTAMs unavailable right now ('+esc(n.reason||'source did not answer')+'). Check the <a href="https://notams.aim.faa.gov/notamSearch/" rel="noopener" target="_blank">FAA NOTAM Search</a>.</p>';
+    if(!(n.items||[]).length) return '<p class="ln ok">No active NOTAMs listed.</p>';
+    return n.items.slice(0,limit||150).map(function(i){
+      var chips=(i.flag==='closure'?'<span class="flag">CLOSURE</span> ':'')+(i.flag==='navaid'?'<span class="flag y">OUTAGE</span> ':'')+(i.upcoming?'<span class="flag g">UPCOMING</span> ':'');
+      return '<div class="n r'+(i.rank<3?i.rank:3)+'"><div class="nh">'+chips+esc(i.category)+' · '+esc((i.numbers||[i.number]).join(' / '))+'</div><div class="nt">'+esc(i.text)+'</div><div class="nm">Effective '+esc(i.start_ak||'—')+' · Expires '+esc(i.end_ak||'—')+(i.end_estimated?' (estimated)':'')+'</div></div>';
+    }).join('');
+  }
+  function notamLine(n){
+    if(n.ok===false||n.count==null) return '<b>NOTAMs</b> unavailable right now';
+    if(n.no_data) return '<b>NOTAMs</b> none listed <span class="ok">(this airport is not in the NOTAM source; check the FAA NOTAM Search)</span>';
+    var s='<b>NOTAMs</b> '+esc(n.count)+' active · ', f='';
+    if(n.closures) f+='<span class="flag">'+n.closures+' closure'+(n.closures>1?'s':'')+'</span>';
+    if(n.nav_outages) f+='<span class="flag y">'+n.nav_outages+' nav/equipment outage'+(n.nav_outages>1?'s':'')+'</span>';
+    s+=f||'<span class="ok">no closures or nav outages listed</span>';
+    if(n.stale) s+=' <span class="ok">(last good copy from '+esc(n.fetched_ak)+')</span>';
+    return s;
+  }
+  function nwsHtml(nws){
+    if(!nws||nws.ok===false) return '<p class="ln ok"><b>NWS alerts</b> unavailable right now</p>';
+    if(!nws.items.length) return '<p class="ln ok"><b>NWS alerts</b> none active at this location</p>';
+    return nws.items.map(function(x){ var red=(x.severity==='Extreme'||x.severity==='Severe'||/Warning/.test(x.event||''));
+      return '<div class="n r'+(red?0:1)+'"><div class="nh"><span class="flag'+(red?'':' y')+'">'+esc(x.event)+'</span> NWS · '+esc(x.severity||'')+'</div><div class="nt">'+esc(x.headline||x.event)+'</div>'+(x.ends_ak?'<div class="nm">Until '+esc(x.ends_ak)+'</div>':'')+'</div>'; }).join('');
+  }
+  function hazHtml(hz){
+    return hz.map(function(h){ return '<div class="n r'+(h.level==='red'?0:1)+'"><div class="nh"><span class="flag'+(h.level==='red'?'':' y')+'">'+esc(h.kind)+'</span> '+esc(h.title)+'</div><div class="nt">'+esc(h.text||'')+'</div>'+(h.valid_to_ak?'<div class="nm">Valid until '+esc(h.valid_to_ak)+'</div>':'')+'</div>'; }).join('');
+  }
+  function tafHtml(t){
+    if(!t) return '<p class="ln ok">TAF unavailable (many small airports have none).</p>';
+    var h='<p class="src">Issued '+esc(t.issued_ak)+' · Valid '+esc(t.valid_ak)+'</p><div class="raw">'+esc(t.raw)+'</div>';
+    (t.periods||[]).forEach(function(p){ h+='<div class="per"><b>'+esc(p.label)+' · '+esc(p.change)+' '+pill(p.category)+'</b>Wind '+esc(p.wind)+' · Visibility '+esc(p.visibility)+'<br>'+esc(p.weather)+' · '+esc(p.sky)+'</div>'; });
+    return h;
+  }
+  function metarGrid(m){
+    return '<ul class="grid">'+li('Wind',m.wind)+li('Visibility',m.visibility)+li('Ceiling',m.ceiling)+li('Temp / dew point',tempText(m)+' / '+dewText(m))+li('Altimeter',m.altimeter_inhg!=null?m.altimeter_inhg.toFixed(2)+' inHg':m.altimeter)+(m.weather&&m.weather!=='None reported'?li('Weather',m.weather):'')+'</ul>';
+  }
+  function renderAirport(d){
+    if(!d.ok) return '<div class="err">'+esc(d.error||'Lookup failed.')+'</div>';
+    var a=d.airport, m=d.metar, t=d.taf, n=d.notams||{}, h='';
+    var ids=[a.icao,a.faa,a.iata].filter(function(x,i,arr){return x&&arr.indexOf(x)===i;}).join(' / ');
+    h+='<h2>'+esc(a.id)+' '+pill(d.category)+'</h2><p class="sub">'+esc(a.name)+(a.city?' · '+esc(a.city):'')+(a.state?', '+esc(a.state):'')+' · '+esc(ids)+(a.elev_ft!=null?' · elev '+Number(a.elev_ft).toLocaleString()+' ft':'')+(m&&m.time_ak?' · METAR '+esc(m.time_ak):'')+'</p>';
+    if(d.metar_from) h+='<div class="warn">No METAR at this airport. Showing '+esc(d.metar_from.id)+' ('+esc(d.metar_from.name||'')+'), '+esc(d.metar_from.distance_nm)+' nm away.</div>';
+    if(d.taf_from) h+='<div class="warn">No TAF at this airport. Showing '+esc(d.taf_from.id)+', '+esc(d.taf_from.distance_nm)+' nm away.</div>';
+    if(d.metar_age_min!=null&&d.metar_age_min>90) h+='<div class="warn">This observation is '+Math.round(d.metar_age_min/6)/10+' hours old.</div>';
+    h+=m?metarGrid(m):'<p class="ln ok">No METAR found for this airport or any station within about 100 nm.</p>';
+    h+='<p class="ln"><b>TAF</b> '+esc(t?t.summary:'unavailable')+'</p>';
+    h+='<p class="ln">'+notamLine(n)+'</p>';
+    var nw=d.nws&&d.nws.items?d.nws.items:[];
+    h+='<p class="ln"><b>NWS alerts</b> '+(d.nws&&d.nws.ok===false?'unavailable right now':(nw.length?nw.map(function(x){return '<span class="flag'+((x.severity==='Severe'||x.severity==='Extreme'||/Warning/.test(x.event||''))?'':' y')+'">'+esc(x.event)+'</span>';}).join(''):'<span class="ok">none active</span>'))+'</p>';
+    if((d.hazards||[]).length) h+='<p class="ln"><b>SIGMET/CWA/G-AIRMET here</b> '+d.hazards.map(function(x){return '<span class="flag'+(x.level==='red'?'':' y')+'">'+esc(x.kind)+'</span>';}).join('')+'</p>';
+    if((d.alaska_airmets||[]).length) h+='<p class="ln"><b>Alaska AIRMETs active</b> '+esc(d.alaska_airmets.join(', '))+' <span class="ok">(areas not in this feed; see <a href="https://aawu.arh.noaa.gov/" target="_blank" rel="noopener">AAWU</a>)</span></p>';
+    var pr=d.pireps||[]; var pf=pr.filter(function(x){return x.flags&&x.flags.length;});
+    h+='<p class="ln"><b>PIREPs</b> '+pr.length+' in the last 3 hours within 75 nm'+(pf.length?' · <span class="flag y">'+pf.length+' with turbulence/ice/urgent</span>':'')+'</p>';
+    h+='<details class="more"'+(EMBED?'':' open')+'><summary>Details: METAR, TAF, NOTAMs, PIREPs and alerts</summary>';
+    if(m){
+      h+='<h3>Latest METAR</h3><div class="raw">'+esc(m.raw)+'</div><dl class="dec">'+dd('Type',m.type)+dd('Observed',m.time_ak_full)+dd('Flight category',m.category+(d.category_name?' ('+d.category_name+')':''))+dd('Wind',m.wind)+dd('Visibility',m.visibility)+dd('Weather',m.weather)+dd('Sky',m.sky)+dd('Ceiling',m.ceiling)+dd('Temperature',tempText(m))+dd('Dew point',dewText(m))+dd('Altimeter',m.altimeter)+'</dl>';
+    }
+    if((d.recent||[]).length){ h+='<h3>Recent observations</h3>'; d.recent.forEach(function(r){ h+='<div class="item"><b>'+esc(r.time_ak)+'</b> '+pill(r.category)+' '+esc(String(r.summary).replace(/^[A-Z]+ · /,''))+'<small>'+esc(r.raw)+'</small></div>'; }); }
+    h+='<h3>TAF</h3>'+tafHtml(t);
+    h+='<h3>NOTAMs'+(n.count!=null?' ('+esc(n.count)+' active)':'')+'</h3>';
+    if(n.ok!==false) h+='<p class="src">Closures, navaid outages and runway items first. Times are Alaska time.'+(n.fetched_ak?' Fetched '+esc(n.fetched_ak)+'.':'')+'</p>';
+    h+=notamsHtml(n);
+    h+='<h3>NWS alerts</h3>'+nwsHtml(d.nws);
+    if((d.hazards||[]).length) h+='<h3>SIGMETs, CWAs and G-AIRMETs here</h3>'+hazHtml(d.hazards);
+    h+='<h3>Pilot reports (last 3 hours, 75 nm)</h3>';
+    h+=pr.length?pr.map(function(p){return '<div class="item">'+(p.flags||[]).map(function(f){return '<span class="flag y">'+esc(f)+'</span>';}).join('')+'<b>'+esc(p.time_ak||'')+'</b>'+(p.distance_nm!=null?' · '+p.distance_nm+' nm away':'')+'<small>'+esc(p.raw)+'</small></div>';}).join(''):'<p class="ln ok">None reported.</p>';
+    h+='</details>';
+    h+='<div class="disc">'+esc(DISC)+'</div>'+sources(d.updated_ak);
+    return h;
+  }
+  function sources(upd){
+    return '<p class="src">METAR, TAF, PIREP, SIGMET, AIRMET: <a href="https://aviationweather.gov/" rel="noopener" target="_blank">NOAA Aviation Weather Center</a>. NOTAMs: <a href="https://freeflightmap.com/" rel="noopener" target="_blank">FreeFlightMap</a>, from FAA NOTAM data. Alerts: <a href="https://www.weather.gov/" rel="noopener" target="_blank">National Weather Service</a>. Airports: <a href="https://ourairports.com/" rel="noopener" target="_blank">OurAirports</a>. Official: <a href="https://www.1800wxbrief.com/" rel="noopener" target="_blank">1800wxbrief.com</a>, <a href="https://notams.aim.faa.gov/notamSearch/" rel="noopener" target="_blank">FAA NOTAM Search</a>'+(upd?'. Updated '+esc(upd):'')+'.</p>';
+  }
+  var curAir=null;
+  function showAirport(id){
+    id=String(id||'').trim(); if(!id) return;
+    curAir=id; var out=$('air-out'); out.innerHTML='<p class="spin">Loading '+esc(id.toUpperCase())+'…</p>';
+    api({a:'wx',id:id}).then(function(d){
+      if(curAir!==id) return;
+      out.innerHTML=renderAirport(d);
+      if(d.ok){ addRecent(d.airport); $('q').value=d.airport.id; try{ history.replaceState(null,'',location.pathname+'?'+qs({id:d.airport.id})); }catch(e){} }
+      fit();
+    });
+  }
+  function qs(o){ var p=new URLSearchParams(location.search); Object.keys(o).forEach(function(k){ if(o[k]==null||o[k]==='') p.delete(k); else p.set(k,o[k]); }); return p.toString(); }
+
+  /* ---------- flight plan ---------- */
+  function fmtMin(m){ if(m==null) return '—'; var h=Math.floor(m/60), mm=m%60; return h+' h '+(mm<10?'0':'')+mm+' min'; }
+  function tafAtHtml(e){
+    var ta=e.taf_at; if(!e.taf) return '<p class="ln ok">No TAF available for this airport.</p>';
+    if(!ta) return '';
+    if(!ta.covered) return '<p class="ln"><b>TAF</b> '+esc(ta.note)+'</p>';
+    var h='';
+    if(ta.base) h+='<div class="per"><b>TAF at '+esc(e.when_ak)+': '+esc(ta.base.label)+' '+pill(ta.base.category)+'</b>Wind '+esc(ta.base.wind)+' · Visibility '+esc(ta.base.visibility)+'<br>'+esc(ta.base.weather)+' · '+esc(ta.base.sky)+'</div>';
+    (ta.extra||[]).forEach(function(p){ h+='<div class="per"><b>'+esc(p.change)+' '+esc(p.label)+' '+pill(p.category)+'</b>Wind '+esc(p.wind)+' · Visibility '+esc(p.visibility)+'<br>'+esc(p.weather)+' · '+esc(p.sky)+'</div>'; });
+    return h;
+  }
+  function endHtml(e){
+    var a=e.airport, m=e.metar, n=e.notams, h='<div class="card"><h3 style="margin-top:0"><span class="dot '+e.level+'"></span>'+esc(e.label)+': '+esc(a.id||a.name)+' '+pill(e.category)+'</h3>';
+    h+='<p class="sub">'+esc(a.fix?'Waypoint':a.name)+(a.city?' · '+esc(a.city):'')+(a.state?', '+esc(a.state):'')+' · '+esc(e.label==='Departure'?'departs':'arrives')+' '+esc(e.when_ak)+'</p>';
+    (e.notes||[]).forEach(function(x){ h+='<div class="warn">'+esc(x)+'</div>'; });
+    h+=m?metarGrid(m)+'<div class="raw">'+esc(m.raw)+'</div>':'<p class="ln ok">No current METAR.</p>';
+    h+=tafAtHtml(e);
+    h+='<p class="ln">'+notamLine(n)+'</p>';
+    var flagged=(n.items||[]).filter(function(i){return i.flag&&!i.upcoming;});
+    if(flagged.length){ h+=notamsHtml({ok:true,items:flagged},6); if(flagged.length>6) h+='<p class="src">+'+(flagged.length-6)+' more flagged. Open the airport view for every NOTAM.</p>'; }
+    h+=nwsHtml(e.nws);
+    h+='<p class="src"><a href="#" data-air="'+esc(a.id||'')+'">Open full airport weather for '+esc(a.id||'')+'</a></p></div>';
+    return h;
+  }
+  var rmap=null;
+  function drawMap(p){
+    var el=$('rmap'); if(!el||!window.L) return;
+    if(rmap){ rmap.remove(); rmap=null; }
+    rmap=L.map(el,{zoomControl:true,attributionControl:true,scrollWheelZoom:false});
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:17,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(rmap);
+    var colr={green:'#16a34a',yellow:'#f59e0b',red:'#dc2626'};
+    var path=p.path.map(function(x){return [x[0],x[1]];});
+    // keep the line continuous across the antimeridian
+    for(var i=1;i<path.length;i++){ while(path[i][1]-path[i-1][1]>180) path[i][1]-=360; while(path[i][1]-path[i-1][1]<-180) path[i][1]+=360; }
+    var line=L.polyline(path,{color:colr[p.overall.level],weight:4,opacity:.9}).addTo(rmap);
+    p.route.forEach(function(r,i){
+      var end=(i===0||i===p.route.length-1), lvl=i===0?p.ends[0].level:(i===p.route.length-1?p.ends[1].level:null);
+      var sz=end?30:16, bg=lvl?colr[lvl]:'#64748b';
+      var ic=L.divIcon({className:'',html:'<div class="mk" style="width:'+sz+'px;height:'+sz+'px;background:'+bg+'">'+(i===0?'A':(i===p.route.length-1?'B':''))+'</div>',iconSize:[sz,sz],iconAnchor:[sz/2,sz/2]});
+      var lon=r.lon; if(path.length){ /* match unwrapped line */ }
+      L.marker([r.lat,r.lon],{icon:ic,title:r.id||r.name}).addTo(rmap).bindPopup('<b>'+esc(r.id||r.name)+'</b><br>'+esc(r.fix?'waypoint':r.name));
+    });
+    rmap.fitBounds(line.getBounds().pad(0.2));
+    setTimeout(function(){ rmap.invalidateSize(); },50);
+  }
+  function renderPlan(p){
+    if(!p.ok) return '<div class="err">'+esc(p.error||'Could not create the plan.')+'</div>';
+    var o=p.overall, h='<div class="disc">'+esc(DISC)+' <a href="https://www.1800wxbrief.com/" target="_blank" rel="noopener">1800wxbrief.com</a></div>';
+    var reasons=o.reasons.slice().sort(function(a,b){var r={red:0,yellow:1,green:2};return r[a.level]-r[b.level];});
+    h+='<div class="ovr '+o.level+'"><div class="hd">'+(o.level==='green'?'GREEN':o.level==='yellow'?'YELLOW':'RED')+' · '+esc(o.headline)+'</div>';
+    h+=reasons.length?'<ul>'+reasons.map(function(r){return '<li class="'+r.level+'">'+esc(r.text)+'</li>';}).join('')+'</ul>':'<div style="margin-top:4px">Nothing flagged at the departure or arrival airport or along the route in the data checked. This is not a clearance to fly.</div>';
+    h+='</div>';
+    h+='<div class="stats"><div class="stat"><span>Distance</span><b>'+p.distance_nm+' nm</b><br><small>'+p.distance_sm+' mi · '+p.distance_km+' km</small></div><div class="stat"><span>Course (true)</span><b>'+p.bearing+'° '+esc(p.compass)+'</b></div><div class="stat"><span>Time en route</span><b>'+(p.ete_min!=null?fmtMin(p.ete_min):'add a speed')+'</b>'+(p.speed_kt?'<br><small>at '+Math.round(p.speed_kt)+' kt</small>':'')+'</div><div class="stat"><span>Depart</span><b style="font-size:.95rem">'+esc(p.depart_ak)+'</b>'+(p.arrive_ak?'<br><small>arrive '+esc(p.arrive_ak)+'</small>':'')+'</div></div>';
+    h+='<div id="rmap"></div>';
+    if(p.legs.length>1){ h+='<table class="legs"><tr><th>Leg</th><th>NM</th><th>Course</th></tr>'+p.legs.map(function(l){return '<tr><td>'+esc(l.from)+' → '+esc(l.to)+'</td><td>'+l.distance_nm+'</td><td>'+l.bearing+'° '+esc(l.compass)+'</td></tr>';}).join('')+'</table>'; }
+    h+=p.ends.map(endHtml).join('');
+    h+='<div class="card"><h3 style="margin-top:0"><span class="dot '+(p.along.some(function(x){return x.level==='red';})?'red':(p.along.length||(p.alaska_airmets||[]).length?'yellow':'green'))+'"></span>Along the route</h3>';
+    h+=p.along.length?hazHtml(p.along):'<p class="ln ok">No SIGMETs, CWAs or G-AIRMETs within 20 nm of the route during the flight in the data checked.</p>';
+    if((p.alaska_airmets||[]).length) h+='<div class="warn">Alaska AIRMETs are active ('+esc(p.alaska_airmets.join(', '))+'). The feed has no outlines for Alaska AIRMETs and SIGMETs, so check the <a href="https://aawu.arh.noaa.gov/" target="_blank" rel="noopener">Alaska Aviation Weather Unit</a> for the areas.</div>';
+    h+='<p class="src">Waypoint weather, winds aloft, PIREPs along the route and TFRs are not included. Winds aloft and route PIREPs are in an official briefing.</p></div>';
+    h+='<div class="disc">'+esc(DISC)+'</div>'+sources(p.updated_ak);
+    return h;
+  }
+  function depEpoch(){ var v=$('dep').value; if(!v) return ''; var t=new Date(v).getTime(); return isNaN(t)?'':Math.round(t/1000); }
+  function setNow(){ var d=new Date(); d.setMinutes(d.getMinutes()-d.getTimezoneOffset()); $('dep').value=d.toISOString().slice(0,16); }
+  function runPlan(){
+    var from=$('from').value.trim(), to=$('to').value.trim();
+    var out=$('plan-out');
+    if(!from||!to){ out.innerHTML='<div class="err">Enter an origin and a destination.</div>'; return; }
+    var via=$('via').value.replace(/\s*;\s*/g,';').replace(/\s+(?=[A-Za-z0-9]{2,5}(\s|;|$))/g,';').trim();
+    var spd=$('spd').value; store('fbxw.av.speed',spd||null);
+    var p={a:'plan',from:from,to:to,via:via}; var de=depEpoch(); if(de) p.depart=de; if(spd) p.speed=spd;
+    $('b-plan').disabled=true; out.innerHTML='<p class="spin">Building your flight plan (checking weather, NOTAMs and alerts)…</p>';
+    try{ history.replaceState(null,'',location.pathname+'?'+qs({tab:'plan',from:from,to:to,via:via||null,speed:spd||null,id:null})); }catch(e){}
+    api(p).then(function(d){
+      $('b-plan').disabled=false; out.innerHTML=renderPlan(d);
+      if(d.ok){ drawMap(d); d.ends.forEach(function(e){ if(e.airport&&e.airport.id&&!e.airport.fix) addRecent(e.airport); }); }
+      fit();
+    });
+  }
+  $('plan-out').addEventListener('click',function(e){ var a=e.target.closest('a[data-air]'); if(a){ e.preventDefault(); tab('air'); $('q').value=a.getAttribute('data-air'); showAirport(a.getAttribute('data-air')); window.scrollTo(0,0); } });
+
+  /* ---------- wiring ---------- */
+  function tab(w){
+    var plan=w==='plan';
+    $('p-air').hidden=plan; $('p-plan').hidden=!plan; document.body.classList.toggle('emb-air',EMBED&&!plan);
+    $('t-air').setAttribute('aria-selected',String(!plan)); $('t-plan').setAttribute('aria-selected',String(plan));
+    fit();
+  }
+  $('t-air').onclick=function(){tab('air');}; $('t-plan').onclick=function(){tab('plan');};
+  $('f-air').addEventListener('submit',function(e){ e.preventDefault(); $('s-q').hidden=true; var v=$('q').value.trim(); if(!v) return;
+    // a plain id goes straight to the airport; names go through the first search hit
+    if(/^[A-Za-z0-9]{3,4}$/.test(v)) showAirport(v); else api({a:'search',q:v}).then(function(r){ var a=r&&r.results&&r.results[0]; if(a) showAirport(a.id); else $('air-out').innerHTML='<div class="err">No airport matched “'+esc(v)+'”.</div>'; }); });
+  $('f-plan').addEventListener('submit',function(e){ e.preventDefault(); runPlan(); });
+  attach($('q'),$('s-q'),function(a){ $('q').value=a.id; showAirport(a.id); });
+  attach($('from'),$('s-from'),function(a){ $('from').value=a.id; });
+  attach($('to'),$('s-to'),function(a){ $('to').value=a.id; });
+  $('b-swap').onclick=function(){ var t=$('from').value; $('from').value=$('to').value; $('to').value=t; };
+  $('b-now').onclick=setNow;
+  setNow();
+  var sp=store('fbxw.av.speed'); if(sp) $('spd').value=sp;
+  drawRecent();
+  if(EMBED) document.body.classList.add('emb-air');
+  var id=Q.get('id'), from=Q.get('from'), to=Q.get('to');
+  if(Q.get('tab')==='plan'||from||to){
+    tab('plan');
+    if(from) $('from').value=from; if(to) $('to').value=to; if(Q.get('via')) $('via').value=Q.get('via'); if(Q.get('speed')) $('spd').value=Q.get('speed');
+    if(from&&to&&Q.get('go')!=='0') runPlan();
+  } else if(id){ $('q').value=id; showAirport(id); }
+  window.addEventListener('message',function(e){ if(e.data&&e.data.fbxwAvOpen){ var m=e.data; if(m.tab==='plan'){ tab('plan'); if(m.from) $('from').value=m.from; } else { tab('air'); if(m.id){ $('q').value=m.id; showAirport(m.id); } } } });
+})();
+</script>
+</body>
+</html>

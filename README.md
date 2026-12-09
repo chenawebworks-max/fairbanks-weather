@@ -47,6 +47,8 @@ Live site: [akadventure.net/fairbanks-weather](https://akadventure.net/fairbanks
 
 ### Android
 
+**What's new in 1.3.9:** an **Other airports & flight plan** card (web page, iPhone web app and Android app) under the PAFA card. Search any US airport by ICAO or FAA id (PAFA, FAI, PANC, 2AK) or by name or city, with autocomplete and recent searches kept on the device. The airport view shows the flight category, decoded and raw METAR, TAF, active NOTAMs (closures and nav outages flagged), NWS alerts and nearby pilot reports; airports without a METAR or TAF fall back to the nearest reporting station. **Create flight plan** takes an origin, a destination, optional waypoints, a departure time and a cruise speed, and returns the great-circle distance, course and time en route, a route map, weather and NOTAMs at both ends (with the TAF for the departure and arrival times), NWS alerts at each airport, SIGMETs, CWAs and G-AIRMETs near the route, and a green/yellow/red summary. **Not for flight planning; get an official briefing (1-800-WX-BRIEF / 1800wxbrief.com).** Lookups go through a small cached, rate-limited server endpoint (`web/api/av.php` + `generator/avapi.py`). Alaska SIGMET and AIRMET outlines are not in the Aviation Weather Center feed, so for Alaska the plan says AIRMETs are active and points to the Alaska Aviation Weather Unit. Airport list: OurAirports (public domain); NOTAMs: FreeFlightMap; weather: NOAA Aviation Weather Center; alerts: NWS.
+
 **What's new in 1.3.8:** a **Map** button in the Home stations section (web page, iPhone web app and Android app) opens an interactive map of the home stations and the official stations. Each marker shows the temperature, color-coded from cold to warm; home stations are dashed circles and official stations are squares. Tap a marker for its name, temperature, source and the age of its last report, with an Unofficial or Official label. **Near me** centers the map on your location, and the default view covers the 44-mile radius around Fairbanks. The map uses Leaflet (self-hosted) with OpenStreetMap tiles.
 
 **1.3.7:** the **Home stations** option now lists every public personal weather station within about 44 miles of downtown Fairbanks (about 90 instead of 3): CWOP and amateur-radio APRS stations plus public Ambient Weather Network stations, each labeled unofficial with its source and the age of its last report. Readings older than 2 hours and obviously bad readings are left out. The Coldest right now card shows the 15 coldest and a tap opens the full list. The web page and iPhone web app got the same update.
@@ -55,16 +57,16 @@ Live site: [akadventure.net/fairbanks-weather](https://akadventure.net/fairbanks
 
 **1.3.5:** the Android app now has a **Live webcams** card with the same camera stills as the website (FAA WeatherCams for Fairbanks Intl and Eielson, and the Poker Flat all-sky camera). Tap a picture to enlarge it; the link under each picture opens the official camera. The explore.org aurora cam and Alaska 511 road cameras are listed as links. Frames are cached, so the last saved image shows if you are offline.
 
-Install the signed APK from the latest GitHub Release (v1.3.8):
+Install the signed APK from the latest GitHub Release (v1.3.9):
 
-- [fairbanks-weather-1.3.8.apk](https://github.com/chenawebworks-max/fairbanks-weather/releases/download/v1.3.8/fairbanks-weather-1.3.8.apk)
+- [fairbanks-weather-1.3.9.apk](https://github.com/chenawebworks-max/fairbanks-weather/releases/download/v1.3.9/fairbanks-weather-1.3.9.apk)
 - Mirror: [akadventure.net/apps/fairbanks-weather.apk](https://akadventure.net/apps/fairbanks-weather.apk)
-- Release page: [v1.3.8](https://github.com/chenawebworks-max/fairbanks-weather/releases/tag/v1.3.8)
+- Release page: [v1.3.9](https://github.com/chenawebworks-max/fairbanks-weather/releases/tag/v1.3.9)
 
-**SHA-256** of `fairbanks-weather-1.3.8.apk`:
+**SHA-256** of `fairbanks-weather-1.3.9.apk`:
 
 ```
-9d27e09100f9121eddc7bc895856b2a295c786661327c62f28688571b9ac5065
+dd4ca58adb5e2afa21d9ddc74e98ac2782bdc377419b60750dc5d255246b7210
 ```
 
 **Signing certificate SHA-256:**
@@ -73,7 +75,7 @@ Install the signed APK from the latest GitHub Release (v1.3.8):
 4793a611cfa51303a2cd035206aa844be175a6261b7c4ead2855c34b134f0cb8
 ```
 
-> **Updating from 1.3.1 or earlier: uninstall the old app first.** Versions 1.1 through 1.3.1 have a bug that can make widgets request weather data over and over. 1.3.2 and later fix it, but they are signed with a new certificate, so Android won't install them over an older version. Uninstall Fairbanks Weather, install 1.3.3, then add your widgets again. 1.3.3 installs over 1.3.2, 1.3.4 installs over 1.3.3, 1.3.5 installs over 1.3.4, 1.3.6 installs over 1.3.5, 1.3.7 installs over 1.3.6, and 1.3.8 installs over 1.3.7.
+> **Updating from 1.3.1 or earlier: uninstall the old app first.** Versions 1.1 through 1.3.1 have a bug that can make widgets request weather data over and over. 1.3.2 and later fix it, but they are signed with a new certificate, so Android won't install them over an older version. Uninstall Fairbanks Weather, install 1.3.3, then add your widgets again. 1.3.3 installs over 1.3.2, 1.3.4 installs over 1.3.3, 1.3.5 installs over 1.3.4, 1.3.6 installs over 1.3.5, 1.3.7 installs over 1.3.6, 1.3.8 installs over 1.3.7, and 1.3.9 installs over 1.3.8.
 
 #### Sideload steps
 

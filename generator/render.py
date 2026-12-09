@@ -192,6 +192,7 @@ JS = r"""
 
 
 from av_ui import sec_aviation, CSS as AV_CSS
+from av_search import sec_avsearch, AVS_CSS
 from ui_extras import EXTRA_CSS, EXTRA_JS, sec_hero, sec_coldest, sec_areas, sec_cams, sec_hdd, sec_gauges
 from ui_extras import HOME_CSS, HOME_JS, sec_home, t1
 from ui_extras import sec_aurora as sec_aurora  # colorful aurora (overrides name if used below)
@@ -201,7 +202,7 @@ CSS = CSS + G.EXTRA_CSS
 CSS = CSS + (Path(__file__).with_name('theme.css')).read_text()
 CSS = CSS + HOME_CSS
 CSS = CSS + ALERT_CSS
-CSS = CSS + AV_CSS
+CSS = CSS + AV_CSS + AVS_CSS
 JS = EXTRA_JS + HOME_JS
 
 def icon_for(slug, night=None):
@@ -672,6 +673,7 @@ def render_page(d):
     body = "\n".join([
         sec_widget(d),
         sec_aviation(d),
+        sec_avsearch(""),
         sec_coldest(d),
         sec_home(d),
         sec_areas(d),
@@ -721,7 +723,7 @@ def render_page(d):
 <span class="hint alt">On iPhone, open the app in Safari and add it to your Home Screen. On Android, download the app for home-screen widgets.</span></div>
 <a class="dl apk" href="https://akadventure.net/apps/fairbanks-weather.apk" rel="nofollow" download>Download</a>
 <a class="dl ios" href="https://akadventure.net/fairbanks-weather/app/">Open app</a>
-<a class="gh" href="https://github.com/chenawebworks-max/fairbanks-weather/releases/tag/v1.3.8">GitHub v1.3.8</a>
+<a class="gh" href="https://github.com/chenawebworks-max/fairbanks-weather/releases/tag/v1.3.9">GitHub v1.3.9</a>
 <button type="button" class="x" id="appban-x" aria-label="Dismiss">&times;</button>
 </aside>
 {body}

@@ -338,6 +338,7 @@ public class MainActivity extends AppCompatActivity {
         // PAFA aviation card (v1.3.6): flight category, decoded METAR, TAF line, NOTAM count; tap for details
         View avc = aviationCard(d);
         if (avc != null) col.addView(avc);
+        col.addView(airportSearchCard());   // v1.3.9: any-airport search and flight plan
 
         // Aurora directly under current conditions, before Next hours
         View aurora = auroraCard(d);
@@ -1068,6 +1069,62 @@ public class MainActivity extends AppCompatActivity {
         return c;
     }
 
+    // ---- Airport search + flight plan card (v1.3.9) ---------------------------------------
+    private View airportSearchCard() {
+        MaterialCardView c = card();
+        LinearLayout in = inner();
+        in.addView(tv("Other airports & flight plan", 18, 0xFF5CCFE6));
+        TextView sub = tv("Weather, TAF and NOTAMs for any US airport, plus a simple flight plan with weather alerts at both ends.", 13, 0xFF8AA8B5);
+        sub.setPadding(0, dp(2), 0, dp(8));
+        in.addView(sub);
+        final android.widget.EditText et = new android.widget.EditText(this);
+        et.setHint("PAFA, FAI, PANC, 2AK, Anchorage…");
+        et.setHintTextColor(0xFF6F8C99);
+        et.setTextColor(0xFFF2F8FB);
+        et.setSingleLine(true);
+        et.setTextSize(16);
+        et.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS | android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
+        et.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH);
+        android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
+        bg.setColor(0xFF0F2230); bg.setCornerRadius(dp(10)); bg.setStroke(dp(1), 0xFF2D4A5C);
+        et.setBackground(bg);
+        et.setPadding(dp(12), dp(10), dp(12), dp(10));
+        in.addView(et, new LinearLayout.LayoutParams(-1, -2));
+        final Runnable go = () -> {
+            String q = et.getText().toString().trim();
+            if (q.isEmpty()) return;
+            Intent i = new Intent(this, AirportActivity.class);
+            i.putExtra(AirportActivity.EXTRA_ID, q);
+            startActivity(i);
+        };
+        et.setOnEditorActionListener((v, a, e) -> { go.run(); return true; });
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setPadding(0, dp(8), 0, 0);
+        android.widget.Button b1 = new android.widget.Button(this);
+        b1.setText("Search");
+        b1.setAllCaps(false);
+        b1.setOnClickListener(v -> go.run());
+        android.widget.Button b2 = new android.widget.Button(this);
+        b2.setText("✈ Flight plan");
+        b2.setAllCaps(false);
+        b2.setOnClickListener(v -> {
+            Intent i = new Intent(this, AirportActivity.class);
+            i.putExtra(AirportActivity.EXTRA_PLAN, true);
+            startActivity(i);
+        });
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -2, 1);
+        lp.rightMargin = dp(8);
+        row.addView(b1, lp);
+        row.addView(b2, new LinearLayout.LayoutParams(0, -2, 1));
+        in.addView(row);
+        TextView disc = tv("Not for flight planning; get an official briefing (1-800-WX-BRIEF / 1800wxbrief.com).", 12, 0xFFFFC857);
+        disc.setPadding(0, dp(8), 0, 0);
+        in.addView(disc);
+        c.addView(in);
+        return c;
+    }
+
     private View avRow(String k1, String v1, String k2, String v2) {
         LinearLayout r = new LinearLayout(this);
         r.setOrientation(LinearLayout.HORIZONTAL);
@@ -1103,7 +1160,7 @@ public class MainActivity extends AppCompatActivity {
     private void showAbout() {
         new AlertDialog.Builder(this)
                 .setTitle("Fairbanks Weather")
-                .setMessage("Version 1.3.8\nby Chena Web Works\n\nData from the National Weather Service and other public sources listed on the Fairbanks Weather page. Observations are preliminary.")
+                .setMessage("Version 1.3.9\nby Chena Web Works\n\nData from the National Weather Service and other public sources listed on the Fairbanks Weather page. Observations are preliminary.")
                 .setPositiveButton("OK", null)
                 .setNeutralButton("Chena Web Works", (d, w) -> openChena())
                 .show();

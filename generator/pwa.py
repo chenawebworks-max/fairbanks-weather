@@ -2,6 +2,7 @@
 import html, json, os, shutil
 from pathlib import Path
 from av_ui import sec_aviation, CSS as AV_CSS, JS as _AV_JS
+from av_search import sec_avsearch, AVS_CSS
 from home_cap import net_label, age_text, css as _cap_css, JS as _CAP_JS
 from map_ui import MAP_CSS, MAP_JS, map_button, map_panel
 
@@ -218,7 +219,7 @@ body.is-offline .offline{display:block}
 .cams a{color:#8fdcf2}
 .av{background:#0f2a38}.av h2{display:flex;align-items:center;flex-wrap:wrap}
 """
-CSS = CSS + AV_CSS + """
+CSS = CSS + AV_CSS + AVS_CSS + """
 .toggle{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:.9rem;color:var(--mut)}
 .toggle input{accent-color:var(--acc)}
 .muted{color:var(--mut);font-size:.85rem}
@@ -304,7 +305,7 @@ JS = r"""
 """
 
 SW = r"""
-const CACHE='fbxw-app-v1.3.8';
+const CACHE='fbxw-app-v1.3.9';
 const SHELL=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./apple-touch-icon.png'];
 self.addEventListener('install', event=>{
   event.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()));
@@ -316,7 +317,7 @@ self.addEventListener('fetch', event=>{
   const req=event.request;
   if(req.method!=='GET') return;
   const url=new URL(req.url);
-  if(url.origin!==location.origin || !url.pathname.startsWith('/fairbanks-weather/')) return;
+  if(url.origin!==location.origin || !url.pathname.startsWith('/fairbanks-weather/') || url.pathname.startsWith('/fairbanks-weather/api/')) return;
   event.respondWith((async()=>{
     try{
       const net=await fetch(req);
@@ -486,6 +487,7 @@ def render_app(data):
   <div class="upd" id="upd">Updated {e(gen)}</div>
 </section>
 {sec_aviation(data)}
+{sec_avsearch('../')}
 <section class="card aurora{e(au_class)}" id="aurora">
   <h2>Aurora forecast</h2>
   <div class="aurora-top">
