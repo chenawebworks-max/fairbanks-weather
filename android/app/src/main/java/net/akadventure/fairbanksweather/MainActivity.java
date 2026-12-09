@@ -406,6 +406,19 @@ public class MainActivity extends AppCompatActivity {
                 if (s.has("temp_f") && !s.isNull("temp_f")) list.add(s);
             }
             java.util.Set<String> homeIds = new java.util.HashSet<>();
+            // v1.3.10: regional estimates for outlying areas without a live station (always shown, labeled as estimates)
+            JSONArray comms = d.optJSONArray("communities");
+            if (comms != null) for (int i = 0; i < comms.length(); i++) {
+                JSONObject c = comms.optJSONObject(i);
+                JSONObject es = c == null ? null : c.optJSONObject("estimate");
+                if (es == null || es.isNull("temp_f")) continue;
+                JSONObject estRow = new JSONObject();
+                estRow.put("id", "est-" + c.optString("id"));
+                estRow.put("name", c.optString("name"));
+                estRow.put("temp_f", es.getDouble("temp_f"));
+                estRow.put("_est", es.optInt("n_used"));
+                list.add(estRow);
+            }
             if (Prefs.p(this).getBoolean("show_home", false)) {
                 JSONObject hs = d.optJSONObject("home_stations");
                 JSONArray ha = hs == null ? null : hs.optJSONArray("stations");
@@ -429,12 +442,15 @@ public class MainActivity extends AppCompatActivity {
                 r.setPadding(0, dp(4), 0, dp(4));
                 String net = s.optString("network", "CWOP");
                 String netLabel = net.equals("Ambient") ? "Ambient" : net.equals("APRS") ? "Amateur APRS" : "CWOP";
+                boolean isEst = s.has("_est");
                 TextView nm = tv(s.optString("name") + (s.optString("community").isEmpty() ? "" : "  · " + s.optString("community"))
-                        + (homeIds.contains(s.optString("id")) ? "  · Unofficial · " + netLabel : ""), 14, homeIds.contains(s.optString("id")) ? 0xFFFFD48A : 0xFFF2F8FB);
+                        + (isEst ? "  · Estimate · " + s.optInt("_est") + " stations" : "")
+                        + (homeIds.contains(s.optString("id")) ? "  · Unofficial · " + netLabel : ""), 14, isEst ? 0xFF9ED8F5 : (homeIds.contains(s.optString("id")) ? 0xFFFFD48A : 0xFFF2F8FB));
                 nm.setLayoutParams(new LinearLayout.LayoutParams(0, -2, 1));
                 oneLine(nm);
                 r.addView(nm);
-                TextView tf = tv(String.format(Locale.US, "%.1f°%s", celsius ? (s.getDouble("temp_f")-32)*5/9 : s.getDouble("temp_f"), celsius?"C":"F"), 15, 0xFF5CCFE6);
+                TextView tf = tv((isEst ? "~" : "") + String.format(Locale.US, "%.1f°%s", celsius ? (s.getDouble("temp_f")-32)*5/9 : s.getDouble("temp_f"), celsius?"C":"F"), 15, 0xFF5CCFE6);
+                if (isEst) tf.setTypeface(tf.getTypeface(), android.graphics.Typeface.ITALIC);
                 tf.setMinWidth(dp(64));
                 tf.setGravity(Gravity.END);
                 tf.setMaxLines(1);
@@ -1160,7 +1176,7 @@ public class MainActivity extends AppCompatActivity {
     private void showAbout() {
         new AlertDialog.Builder(this)
                 .setTitle("Fairbanks Weather")
-                .setMessage("Version 1.3.9\nby Chena Web Works\n\nData from the National Weather Service and other public sources listed on the Fairbanks Weather page. Observations are preliminary.")
+                .setMessage("Version 1.3.10\nby Chena Web Works\n\nData from the National Weather Service and other public sources listed on the Fairbanks Weather page. Observations are preliminary.")
                 .setPositiveButton("OK", null)
                 .setNeutralButton("Chena Web Works", (d, w) -> openChena())
                 .show();

@@ -1,4 +1,5 @@
 """Page extras: coldest-now, home stations, area forecasts, cams, colorful aurora, poll JS."""
+import est_ui
 import math, datetime as dt
 from zoneinfo import ZoneInfo
 
@@ -201,6 +202,10 @@ EXTRA_JS = r"""
         if(have[s.id]) return;
         rows.push({t:s.temp_f, h:'<li class="home-row"><span class="nm">'+esc(s.name)+' <span class="muted small">('+esc(s.id)+')</span><span class="citizen-badge">Unofficial \u00b7 '+esc(netLab(s))+'</span></span><span class="tf">'+Number(s.temp_f).toFixed(1)+'\u00b0F</span><span class="tm">'+esc(ageTxt(s.time))+'</span></li>'});
       });
+      (d.communities||[]).forEach(function(c){
+        var es=c.estimate; if(!es||es.temp_f==null) return;
+        rows.push({t:es.temp_f, h:'<li class="est-row"><span class="nm">'+esc(c.name)+' <span class="est-badge">Estimate \u00b7 '+es.n_used+' stations</span></span><span class="tf">~'+Number(es.temp_f).toFixed(1)+'\u00b0F</span><span class="tm">'+Number(es.min_f).toFixed(1)+' to '+Number(es.max_f).toFixed(1)+'\u00b0F</span></li>'});
+      });
       rows.sort(function(a,b){return a.t-b.t;});
       cold.innerHTML=rows.map(function(r){return r.h;}).join('');
     }
@@ -298,31 +303,27 @@ def sec_coldest(d):
     items = []
     for s in st:
         tag = f'<span class="tag">{e(s["community"])}</span>' if s.get("community") else ""
-        items.append(
+        items.append((s["temp_f"],
             f'<li><span class="nm">{e(s["name"])}{tag}</span>'
             f'<span class="tf">{t1(s["temp_f"])}°F</span>'
-            f'<span class="tm">{e(hm(s["time"]))}</span></li>'
-        )
+            f'<span class="tm">{e(hm(s["time"]))}</span></li>'))
     have = {s.get("id") for s in (d.get("stations") or [])}
     for s in sorted(home_rows(d), key=lambda s: s["temp_f"]):
         if s["id"] in have: continue
-        items.append(
+        items.append((s["temp_f"],
             f'<li class="home-row" data-home-id="{e(s["id"])}"><span class="nm">{e(s["name"])} <span class="muted small">({e(s["id"])})</span>'
             f'<span class="citizen-badge">Unofficial · {e(net_label(s))}</span></span>'
             f'<span class="tf">{t1(s["temp_f"])}°F</span>'
-            f'<span class="tm">{e(age_text(s))}</span></li>'
-        )
-    # keep coldest-first order across both kinds
-    def _tf(li):
-        import re as _re
-        m = _re.search(r'class="tf">(-?[\d.]+)°F', li)
-        return float(m.group(1)) if m else 99
-    items.sort(key=_tf)
+            f'<span class="tm">{e(age_text(s))}</span></li>'))
+    items.extend(est_ui.cold_rows(d))   # estimates for outlying areas without a live station
+    items.sort(key=lambda x: x[0])
     lo, hi = st[0]["temp_f"], st[-1]["temp_f"]
+    n_est = len(est_ui.cold_rows(d))
+    est_note = (f' Rows marked <span class="est-badge">Estimate</span> are averages of nearby stations for areas with no live station of their own, not official readings.' if n_est else "")
     return f'''<section id="coldest" class="card coldest">
 <h2>Coldest right now</h2>
-<p class="muted">Live air temperatures from Fairbanks-area stations, coldest first. Spread {t1(hi-lo)}°F between {e(st[0]["name"])} and {e(st[-1]["name"])}.</p>
-<ol id="coldest-list">{"".join(items)}</ol>
+<p class="muted">Live air temperatures from Fairbanks-area stations, coldest first. Spread {t1(hi-lo)}°F between {e(st[0]["name"])} and {e(st[-1]["name"])}.{est_note}</p>
+<ol id="coldest-list">{"".join(h for _, h in items)}</ol>
 <p class="muted">Times are Alaska time, from the station’s last observation in the past 3 hours. Hill and ridge sites are often warmer than the valley floor during inversions.</p>
 </section>'''
 
@@ -334,7 +335,11 @@ def sec_areas(d):
     cards = []
     for r in rows:
         s = r.get("station")
-        if r.get("no_local_station"):
+        if r.get("no_local_station") and r.get("estimate"):
+            obs = est_ui.area_html(r)
+            if r.get("no_local_reason"):
+                obs += f'<p class="note">{e(r["no_local_reason"])}</p>'
+        elif r.get("no_local_station"):
             if s:
                 obs = (
                     f'<p class="obs"><strong>No live station in {e(r["name"])}.</strong> '
@@ -343,6 +348,8 @@ def sec_areas(d):
                 )
             else:
                 obs = f'<p class="obs"><strong>No live observing station in or near {e(r["name"])} right now.</strong></p>'
+            if r.get("estimate_unavailable"):
+                obs += f'<p class="note">No regional estimate: {e(r["estimate_unavailable"])}. Showing the nearest station instead.</p>'
             if r.get("no_local_reason"):
                 obs += f'<p class="note">{e(r["no_local_reason"])}</p>'
         else:
@@ -365,7 +372,7 @@ def sec_areas(d):
             src = f'<p class="muted"><a href="{e(r["forecast_page"])}" rel="noopener">NWS forecast for {e(r["name"])}</a></p>'
         cards.append(f'<article class="area" id="area-{e(r["id"])}"><h3>{e(r["name"])}</h3>{obs}{extra}{"".join(fcs)}{src}</article>')
     return f'''<section id="areas"><h2>Around Fairbanks</h2>
-<p class="muted">NWS point forecasts for nearby communities, with the nearest live observing station. If a community has no station of its own, the stand-in is named — we do not silently substitute.</p>
+<p class="muted">NWS point forecasts for nearby communities, with the nearest live observing station. If a community has no station of its own, we show an estimate averaged from nearby stations (outliers and ridge stations removed), clearly labeled, or name the nearest station if there are too few. We do not silently substitute.</p>
 <div class="areas">{"".join(cards)}</div>
 </section>'''
 
@@ -597,7 +604,7 @@ html.home-on .home-off-note{display:none}
 @media(prefers-color-scheme:dark){.citizen-badge{color:#ffd48a;background:#3a2c12;border-color:#6b5220}.coldest li.home-row{border-color:#8a6a2a}.home-toggle .sw{background:#3a4650}}
 """
 
-HOME_CSS += _cap_css("html.home-on") + MAP_CSS
+HOME_CSS += _cap_css("html.home-on") + MAP_CSS + est_ui.EST_CSS
 
 HOME_JS = r"""
 (function(){

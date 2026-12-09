@@ -419,10 +419,10 @@ def _station(sid_name):
         break
     return best
 
-def _communities(st):
+def _communities(st, home=None):
     try:
         import communities as comm
-        return comm.build(st, jget, log=log)
+        return comm.build(st, jget, log=log, home=((home or {}).get("stations") or []), now=NOW)
     except Exception as e:
         log("communities", repr(e))
         return []
@@ -707,13 +707,14 @@ def build():
         cams = safe(f_cam, "cams"); av = safe(f_av, "aviation")
         aq = safe(f_aq, "aq"); au = safe(f_au, "aurora")
     hourly, daily, fupd = fc
+    home_st = _home_stations(st)
     # today's observed high/low so far from hourly METAR history if CLI is preliminary/missing
     data = {"generated": NOW.isoformat(timespec="seconds"), "generated_ak": NOW.astimezone(AK).strftime("%a, %b %-d, %-I:%M %p ") + ("AKDT" if NOW.astimezone(AK).dst() else "AKST"),
             "today": TODAY.isoformat(), "location": {"name": "Fairbanks, Alaska", "lat": LAT, "lon": LON, "station": "PAFA"},
             "current": cur, "hourly": hourly, "daily": daily, "forecast_updated": fupd, "alerts": al,
             "climate": cli, "daily_history": dh, "hourly_history": hh, "stations": st,
-            "communities": _communities(st), "cams": cams, "aviation": av,
-            "home_stations": _home_stations(st),
+            "communities": _communities(st, home_st), "cams": cams, "aviation": av,
+            "home_stations": home_st,
             "air_quality": aq, "aurora": au,
             "daylight": daylight(cli),
             "sources": {

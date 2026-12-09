@@ -3,12 +3,16 @@ import math
 
 # Official community points (NWS relativeLocation city centers).
 COMMUNITIES = [
-    {"id": "goldstream", "name": "Goldstream", "lat": 64.9410, "lon": -147.8500,
+    {"id": "goldstream", "name": "Goldstream", "lat": 64.9410, "lon": -147.8500, "elev_ft": 1143,
      "home": ["D1454"]},
-    {"id": "fox", "name": "Fox", "lat": 64.9581, "lon": -147.6183, "home": []},
-    {"id": "ester", "name": "Ester", "lat": 64.8472, "lon": -148.0142, "home": []},
-    {"id": "salcha", "name": "Salcha", "lat": 64.5231, "lon": -146.9525, "home": ["SALA2"]},
-    {"id": "two-rivers", "name": "Two Rivers", "lat": 64.8720, "lon": -147.0380, "home": []},
+    # elev_ft: ground elevation at the point (USGS 3DEP via the National Map elevation service), used to ignore ridge stations
+    {"id": "fox", "name": "Fox", "lat": 64.9581, "lon": -147.6183, "elev_ft": 759, "home": []},
+    {"id": "ester", "name": "Ester", "lat": 64.8472, "lon": -148.0142, "elev_ft": 721, "home": []},
+    {"id": "salcha", "name": "Salcha", "lat": 64.5231, "lon": -146.9525, "elev_ft": 717, "home": ["SALA2"]},
+    {"id": "two-rivers", "name": "Two Rivers", "lat": 64.8720, "lon": -147.0380, "elev_ft": 733, "home": []},
+    {"id": "chena-hot-springs-rd", "name": "Chena Hot Springs Rd", "lat": 64.9270, "lon": -147.2200, "elev_ft": 567, "home": []},
+    {"id": "chena-ridge", "name": "Chena Ridge", "lat": 64.8000, "lon": -148.0600, "elev_ft": 942, "home": []},
+    {"id": "harding-lake", "name": "Harding Lake", "lat": 64.4158, "lon": -146.8761, "elev_ft": 715, "home": []},
 ]
 
 
@@ -103,11 +107,28 @@ def fetch_forecasts(jget, log=None):
     return out
 
 
-def build(stations, jget, log=None):
+def build(stations, jget, log=None, home=None, now=None):
+    """Communities with the nearest live station, a regional estimate (v1.3.10) and the NWS point forecast."""
+    import datetime as dt
+    import regional
+    now = now or dt.datetime.now(dt.timezone.utc)
     rows = attach_stations(stations or [])
     fcs = fetch_forecasts(jget, log=log)
+    pool = regional.build_pool(stations or [], home or [], now)
+    by_id = {c["id"]: c for c in COMMUNITIES}
     for r in rows:
         fc = fcs.get(r["id"]) or {}
         r["forecast"] = fc.get("periods") or []
         r["forecast_page"] = fc.get("forecast_page")
+        r["elev_ft"] = by_id[r["id"]].get("elev_ft")
+        if r.get("no_local_station"):
+            try:
+                est = regional.estimate({"lat": r["lat"], "lon": r["lon"], "elev_ft": r["elev_ft"]}, pool, now)
+            except Exception as e:
+                est = {"ok": False, "reason": "estimate failed"}
+                if log: log("regional estimate", r["name"], repr(e))
+            if est.get("ok"):
+                r["estimate"] = est
+            else:
+                r["estimate_unavailable"] = est.get("reason")
     return rows

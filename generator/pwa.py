@@ -3,6 +3,7 @@ import html, json, os, shutil
 from pathlib import Path
 from av_ui import sec_aviation, CSS as AV_CSS, JS as _AV_JS
 from av_search import sec_avsearch, AVS_CSS
+import est_ui
 from home_cap import net_label, age_text, css as _cap_css, JS as _CAP_JS
 from map_ui import MAP_CSS, MAP_JS, map_button, map_panel
 
@@ -230,7 +231,7 @@ html.home-off .home-only{display:none}
 .rowl .tm{color:var(--mut);font-size:.8rem}
 .rowl .badge-un{display:inline-block;font-size:.68rem;font-weight:700;color:#ffd48a;border:1px solid #6b5220;background:#3a2c12;border-radius:999px;padding:0 7px;margin-left:6px;vertical-align:middle}
 """
-CSS = CSS + _cap_css("html:not(.home-off)") + MAP_CSS + ".mapwrap .mapfoot a{color:#8fdcf2}"
+CSS = CSS + _cap_css("html:not(.home-off)") + MAP_CSS + est_ui.EST_CSS + ".mapwrap .mapfoot a{color:#8fdcf2}"
 
 
 JS = r"""
@@ -305,7 +306,7 @@ JS = r"""
 """
 
 SW = r"""
-const CACHE='fbxw-app-v1.3.9';
+const CACHE='fbxw-app-v1.3.10';
 const SHELL=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./apple-touch-icon.png'];
 self.addEventListener('install', event=>{
   event.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()));
@@ -389,14 +390,25 @@ def render_app(data):
         if s_.get("id") in official_ids:
             continue
         cold_pairs.append((s_["temp_f"], f'<div class="rowl home-only citizen"><span class="nm">{e(s_.get("name"))}<span class="badge-un">Unofficial · {e(net_label(s_))}</span><br><span class="tm">{e(age_text(s_))}</span></span><span class="tf">{e(deg1(s_.get("temp_f")))}</span></div>'))
+    for c_ in data.get("communities") or []:
+        es_ = c_.get("estimate")
+        if es_:
+            cold_pairs.append((es_["temp_f"], f'<div class="rowl est-row"><span class="nm">{e(c_.get("name"))}<span class="est-badge" style="margin-left:6px">Estimate · {es_["n_used"]} stations</span><br><span class="tm">{e(est_ui.f1(es_["min_f"]))} to {e(est_ui.f1(es_["max_f"]))}°F</span></span><span class="tf">{e(est_ui.tilde(es_))}</span></div>'))
     cold_pairs.sort(key=lambda x: x[0])
     cold_rows = [h for _, h in cold_pairs]
     home_rows = []
     areas = []
     for c in data.get("communities") or []:
         st = c.get("station") or {}
-        if c.get("no_local_station"):
+        if c.get("no_local_station") and c.get("estimate"):
+            es = c["estimate"]
+            line = f'Estimate {est_ui.tilde(es)} ({est_ui.short_label(es)}, {es["radius_mi"]:.0f} mi, confidence {es.get("confidence")}). No live station here.'
+            if st:
+                line += f' Nearest: {st.get("name")} {deg(st.get("temp_f"))} · {st.get("distance_mi")} mi {st.get("direction") or ""}'
+        elif c.get("no_local_station"):
             line = "No live station here."
+            if c.get("estimate_unavailable"):
+                line += f' No regional estimate ({c["estimate_unavailable"]}).'
             if st:
                 line += f' Nearest: {st.get("name")} {deg(st.get("temp_f"))} · {st.get("distance_mi")} mi {st.get("direction") or ""}'
         else:
@@ -513,6 +525,11 @@ def render_app(data):
   {map_panel("map-panel", "../map/")}
   <div class="home-only"><div id="home-rows">{home_html}</div></div>
   <p class="muted home-only">{len(home)} of {_hs.get("catalog_count", len(home))} stations within {_hs.get("radius_mi", 44):.0f} miles with a reading from the past 2 hours that passed a bad-reading check. Not quality-controlled like official stations. Sources: CWOP via NOAA MADIS/NWS and APRS-IS (citizen and amateur-radio stations); Ambient Weather Network public stations (locations rounded to about 1 km).</p>
+</section>
+<section class="card" id="areas">
+  <h2>Around Fairbanks</h2>
+  {''.join(areas)}
+  <p class="muted">Areas with no live station show an estimate averaged from nearby official and personal stations (outliers and ridge stations removed), or the nearest station when too few report. Estimates are not official readings.</p>
 </section>
 <section class="card">
   <h2>7-day forecast</h2>

@@ -42,11 +42,15 @@ public class StationActivity extends AppCompatActivity {
                     JSONObject st = c.optJSONObject("station");
                     String title = c.optString("name");
                     String body;
-                    if (c.optBoolean("no_local_station", false)) {
-                        body = st == null ? "No live observing station right now."
+                    JSONObject est = c.optJSONObject("estimate");
+                    if (c.optBoolean("no_local_station", false) && est != null) {
+                        body = estimateText(est, c, st);
+                    } else if (c.optBoolean("no_local_station", false)) {
+                        body = (c.optString("estimate_unavailable").isEmpty() ? "" : "No regional estimate: " + c.optString("estimate_unavailable") + ".\n")
+                                + (st == null ? "No live observing station right now."
                                 : ("No live station in " + title + ". Nearest reporting: " + st.optString("name")
                                 + " (" + st.optString("id") + "), " + st.optDouble("distance_mi") + " mi, "
-                                + (st.has("temp_f") ? st.getDouble("temp_f") + "°F" : ""));
+                                + (st.has("temp_f") ? st.getDouble("temp_f") + "°F" : "")));
                     } else if (st != null) {
                         body = st.optString("name") + " (" + st.optString("id") + ")  "
                                 + (st.has("temp_f") ? st.getDouble("temp_f") + "°F" : "");
@@ -175,4 +179,36 @@ public class StationActivity extends AppCompatActivity {
         } catch (Exception e) { return ""; }
     }
     private int dp(int d){ return Math.round(d * getResources().getDisplayMetrics().density); }
+
+    /** Regional estimate for an area with no live station (v1.3.10): labeled as an estimate, with station counts and spread. */
+    private String estimateText(JSONObject est, JSONObject c, JSONObject st) {
+        boolean cel = Prefs.celsius(this);
+        int n = est.optInt("n_used");
+        StringBuilder sb = new StringBuilder();
+        sb.append("ESTIMATE ~").append(fmtT(est.optDouble("temp_f"), cel)).append("  (est. from ").append(n)
+          .append(" nearby station").append(n == 1 ? "" : "s").append(" within ").append(Math.round(est.optDouble("radius_mi"))).append(" mi)\n");
+        sb.append("Range ").append(fmtT(est.optDouble("min_f"), cel)).append(" to ").append(fmtT(est.optDouble("max_f"), cel))
+          .append(", spread ±").append(String.format(java.util.Locale.US, "%.1f", cel ? est.optDouble("sd_f") * 5 / 9 : est.optDouble("sd_f")))
+          .append("°  ·  confidence ").append(est.optString("confidence")).append("\n");
+        int dr = est.optInt("n_dropped");
+        if (dr > 0) {
+            sb.append(dr).append(" dropped (");
+            boolean first = true;
+            if (est.optInt("n_outliers") > 0) { sb.append(est.optInt("n_outliers")).append(" outlier"); first = false; }
+            if (est.optInt("n_elevation") > 0) { if (!first) sb.append(", "); sb.append(est.optInt("n_elevation")).append(" at a different elevation"); first = false; }
+            if (est.optInt("n_stale") > 0) { if (!first) sb.append(", "); sb.append(est.optInt("n_stale")).append(" stale"); }
+            sb.append(")\n");
+        }
+        sb.append("No live station in ").append(c.optString("name")).append(". Not an official reading.");
+        if (st != null && st.has("temp_f")) {
+            sb.append("\nNearest reporting: ").append(st.optString("name")).append(" (").append(st.optString("id")).append("), ")
+              .append(st.optDouble("distance_mi")).append(" mi, ").append(fmtT(st.optDouble("temp_f"), cel));
+        }
+        return sb.toString();
+    }
+
+    private static String fmtT(double f, boolean cel) {
+        double v = cel ? (f - 32) * 5 / 9 : f;
+        return String.format(java.util.Locale.US, "%.1f°%s", v, cel ? "C" : "F");
+    }
 }
