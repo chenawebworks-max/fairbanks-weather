@@ -47,20 +47,22 @@ Live site: [akadventure.net/fairbanks-weather](https://akadventure.net/fairbanks
 
 ### Android
 
-**What's new in 1.3.6:** a **PAFA aviation card** near the top of the app (and on the web page and iPhone web app): flight category (VFR, MVFR, IFR or LIFR), decoded METAR, a TAF summary and the active NOTAM count with closure and outage flags. Tap it for the raw and decoded METAR, recent observations, the full TAF by period, and every active PAFA NOTAM. METAR and TAF come from the NOAA Aviation Weather Center; NOTAMs come from FreeFlightMap (FAA NOTAM data). Not for flight planning; use official sources.
+**What's new in 1.3.7:** the **Home stations** option now lists every public personal weather station within about 44 miles of downtown Fairbanks (about 90 instead of 3): CWOP and amateur-radio APRS stations plus public Ambient Weather Network stations, each labeled unofficial with its source and the age of its last report. Readings older than 2 hours and obviously bad readings are left out. The Coldest right now card shows the 15 coldest and a tap opens the full list. The web page and iPhone web app got the same update.
+
+**1.3.6:** a **PAFA aviation card** near the top of the app (and on the web page and iPhone web app): flight category (VFR, MVFR, IFR or LIFR), decoded METAR, a TAF summary and the active NOTAM count with closure and outage flags. Tap it for the raw and decoded METAR, recent observations, the full TAF by period, and every active PAFA NOTAM. METAR and TAF come from the NOAA Aviation Weather Center; NOTAMs come from FreeFlightMap (FAA NOTAM data). Not for flight planning; use official sources.
 
 **1.3.5:** the Android app now has a **Live webcams** card with the same camera stills as the website (FAA WeatherCams for Fairbanks Intl and Eielson, and the Poker Flat all-sky camera). Tap a picture to enlarge it; the link under each picture opens the official camera. The explore.org aurora cam and Alaska 511 road cameras are listed as links. Frames are cached, so the last saved image shows if you are offline.
 
-Install the signed APK from the latest GitHub Release (v1.3.6):
+Install the signed APK from the latest GitHub Release (v1.3.7):
 
-- [fairbanks-weather-1.3.6.apk](https://github.com/chenawebworks-max/fairbanks-weather/releases/download/v1.3.6/fairbanks-weather-1.3.6.apk)
+- [fairbanks-weather-1.3.7.apk](https://github.com/chenawebworks-max/fairbanks-weather/releases/download/v1.3.7/fairbanks-weather-1.3.7.apk)
 - Mirror: [akadventure.net/apps/fairbanks-weather.apk](https://akadventure.net/apps/fairbanks-weather.apk)
-- Release page: [v1.3.6](https://github.com/chenawebworks-max/fairbanks-weather/releases/tag/v1.3.6)
+- Release page: [v1.3.7](https://github.com/chenawebworks-max/fairbanks-weather/releases/tag/v1.3.7)
 
-**SHA-256** of `fairbanks-weather-1.3.6.apk`:
+**SHA-256** of `fairbanks-weather-1.3.7.apk`:
 
 ```
-a4d0bdb54fcca3aebce936fdf09e8dc91f9cd88f30d6e7ccd57d17465b973f4d
+d5d19c74ae199f62511e178412283f1c6c72b2803bd40f863173666619be86ce
 ```
 
 **Signing certificate SHA-256:**
@@ -69,7 +71,7 @@ a4d0bdb54fcca3aebce936fdf09e8dc91f9cd88f30d6e7ccd57d17465b973f4d
 4793a611cfa51303a2cd035206aa844be175a6261b7c4ead2855c34b134f0cb8
 ```
 
-> **Updating from 1.3.1 or earlier: uninstall the old app first.** Versions 1.1 through 1.3.1 have a bug that can make widgets request weather data over and over. 1.3.2 and later fix it, but they are signed with a new certificate, so Android won't install them over an older version. Uninstall Fairbanks Weather, install 1.3.3, then add your widgets again. 1.3.3 installs over 1.3.2, 1.3.4 installs over 1.3.3, 1.3.5 installs over 1.3.4, and 1.3.6 installs over 1.3.5.
+> **Updating from 1.3.1 or earlier: uninstall the old app first.** Versions 1.1 through 1.3.1 have a bug that can make widgets request weather data over and over. 1.3.2 and later fix it, but they are signed with a new certificate, so Android won't install them over an older version. Uninstall Fairbanks Weather, install 1.3.3, then add your widgets again. 1.3.3 installs over 1.3.2, 1.3.4 installs over 1.3.3, 1.3.5 installs over 1.3.4, 1.3.6 installs over 1.3.5, and 1.3.7 installs over 1.3.6.
 
 #### Sideload steps
 
@@ -100,7 +102,8 @@ Conditions, forecasts, and alerts come from public sources. This project is not 
 - NOAA [Aviation Weather Center](https://aviationweather.gov/) (METARs)
 - NOAA Regional Climate Centers [ACIS](http://www.rcc-acis.org/)
 - [Alaska Department of Environmental Conservation](https://dec.alaska.gov/) air quality
-- [CWOP](https://www.wxqa.com/) / MADIS citizen and mesonet stations
+- [CWOP](https://www.wxqa.com/) / NOAA MADIS and [APRS-IS](https://www.aprs-is.net/) citizen and amateur-radio weather stations (unofficial)
+- [Ambient Weather Network](https://ambientweather.net/) public stations (unofficial; locations rounded to about 1 km)
 - FAA and University of Alaska Fairbanks webcams
 
 A wider community station list is also maintained by [Swingley Development](https://swingleydev.com/weather/local_weather.php); this app fetches weather from the sources above, not from that page.

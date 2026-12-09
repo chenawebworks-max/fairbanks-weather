@@ -419,11 +419,17 @@ public class MainActivity extends AppCompatActivity {
             list.sort((a, b) -> Double.compare(a.optDouble("temp_f"), b.optDouble("temp_f")));
             LinearLayout listCol = new LinearLayout(this);
             listCol.setOrientation(LinearLayout.VERTICAL);
+            int shownRows = 0;
+            final int capRows = 15;
             for (JSONObject s : list) {
+                if (!homeIds.isEmpty() && shownRows >= capRows) break;
+                shownRows++;
                 LinearLayout r = h();
                 r.setPadding(0, dp(4), 0, dp(4));
+                String net = s.optString("network", "CWOP");
+                String netLabel = net.equals("Ambient") ? "Ambient" : net.equals("APRS") ? "Amateur APRS" : "CWOP";
                 TextView nm = tv(s.optString("name") + (s.optString("community").isEmpty() ? "" : "  · " + s.optString("community"))
-                        + (homeIds.contains(s.optString("id")) ? "  · Citizen (CWOP)" : ""), 14, homeIds.contains(s.optString("id")) ? 0xFFFFD48A : 0xFFF2F8FB);
+                        + (homeIds.contains(s.optString("id")) ? "  · Unofficial · " + netLabel : ""), 14, homeIds.contains(s.optString("id")) ? 0xFFFFD48A : 0xFFF2F8FB);
                 nm.setLayoutParams(new LinearLayout.LayoutParams(0, -2, 1));
                 oneLine(nm);
                 r.addView(nm);
@@ -433,6 +439,11 @@ public class MainActivity extends AppCompatActivity {
                 tf.setMaxLines(1);
                 r.addView(tf);
                 listCol.addView(r);
+            }
+            if (!homeIds.isEmpty() && list.size() > capRows) {
+                TextView more = tv("+" + (list.size() - capRows) + " more stations · tap for all", 13, 0xFF5CCFE6);
+                more.setPadding(0, dp(8), 0, dp(2));
+                listCol.addView(more);
             }
             MaterialCardView cold = section("Coldest right now", listCol);
             cold.setOnClickListener(v -> startActivity(new Intent(this, StationActivity.class)));
@@ -1092,7 +1103,7 @@ public class MainActivity extends AppCompatActivity {
     private void showAbout() {
         new AlertDialog.Builder(this)
                 .setTitle("Fairbanks Weather")
-                .setMessage("Version 1.3.6\nby Chena Web Works\n\nData from the National Weather Service and other public sources listed on the Fairbanks Weather page. Observations are preliminary.")
+                .setMessage("Version 1.3.7\nby Chena Web Works\n\nData from the National Weather Service and other public sources listed on the Fairbanks Weather page. Observations are preliminary.")
                 .setPositiveButton("OK", null)
                 .setNeutralButton("Chena Web Works", (d, w) -> openChena())
                 .show();

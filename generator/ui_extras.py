@@ -199,7 +199,7 @@ EXTRA_JS = r"""
       });
       homeList(d).forEach(function(s){
         if(have[s.id]) return;
-        rows.push({t:s.temp_f, h:'<li class="home-row"><span class="nm">'+esc(s.name)+' <span class="muted small">('+esc(s.id)+')</span><span class="citizen-badge">Citizen \u00b7 CWOP</span></span><span class="tf">'+Number(s.temp_f).toFixed(1)+'\u00b0F</span><span class="tm">'+esc(hm(s.time))+'</span></li>'});
+        rows.push({t:s.temp_f, h:'<li class="home-row"><span class="nm">'+esc(s.name)+' <span class="muted small">('+esc(s.id)+')</span><span class="citizen-badge">Unofficial \u00b7 '+esc(netLab(s))+'</span></span><span class="tf">'+Number(s.temp_f).toFixed(1)+'\u00b0F</span><span class="tm">'+esc(ageTxt(s.time))+'</span></li>'});
       });
       rows.sort(function(a,b){return a.t-b.t;});
       cold.innerHTML=rows.map(function(r){return r.h;}).join('');
@@ -210,9 +210,10 @@ EXTRA_JS = r"""
       var off={}; (d.stations||[]).forEach(function(s){ off[s.id]=1; });
       hl.innerHTML=hs.map(function(s){
         var dup=off[s.id]?' <span class="muted small">\u00b7 also in area stations</span>':'';
-        return '<li><span class="nm">'+esc(s.name)+' <span class="muted small">('+esc(s.id)+')</span>'+dup+'<span class="src">'+esc(s.source||'CWOP (citizen)')+'</span></span><span class="tf">'+Number(s.temp_f).toFixed(1)+'\u00b0F</span><span class="ds">'+Number(s.distance_mi).toFixed(1)+' mi '+esc(s.direction||'')+'</span><span class="tm">'+esc(hm(s.time))+'</span></li>';
+        return '<li><span class="nm">'+esc(s.name)+' <span class="muted small">('+esc(s.id)+')</span>'+dup+'<span class="src">'+esc(s.source||'CWOP (citizen)')+' \u00b7 unofficial</span></span><span class="tf">'+Number(s.temp_f).toFixed(1)+'\u00b0F</span><span class="ds">'+Number(s.distance_mi).toFixed(1)+' mi '+esc(s.direction||'')+'</span><span class="tm">'+esc(ageTxt(s.time))+'</span></li>';
       }).join('');
     }
+    if(window.fbxwCap){ fbxwCap('coldest-list',15); fbxwCap('home-list',15); }
     var au=d.aurora||{};
     var kpEl=document.getElementById('kp-now-val');
     if(kpEl && au.kp_now!=null){
@@ -240,6 +241,13 @@ EXTRA_JS = r"""
     });
     if(window.fbxwAvRender && d.aviation){ try{ window.fbxwAvRender(d.aviation); }catch(e){} }
   }
+  function ageTxt(iso){
+    var t=Date.parse(iso); if(isNaN(t)) return '';
+    var m=Math.max(0,Math.floor((Date.now()-t)/60000));
+    if(m<1) return 'just now'; if(m<60) return m+' min ago';
+    return Math.floor(m/60)+' h '+(m%60)+' min ago';
+  }
+  function netLab(s){ return ({CWOP:'CWOP',APRS:'Amateur APRS',Ambient:'Ambient'})[s.network]||'CWOP'; }
   function homeList(d){ var h=d.home_stations||{}; return (h.stations||[]).filter(function(s){return s.temp_f!=null;}); }
   function esc(s){ return String(s||'').replace(/[&<>"']/g,function(ch){return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]);}); }
   function schedule(){ if(timer) clearTimeout(timer); timer=setTimeout(poll, delay); }
@@ -300,9 +308,9 @@ def sec_coldest(d):
         if s["id"] in have: continue
         items.append(
             f'<li class="home-row" data-home-id="{e(s["id"])}"><span class="nm">{e(s["name"])} <span class="muted small">({e(s["id"])})</span>'
-            f'<span class="citizen-badge">Citizen · CWOP</span></span>'
+            f'<span class="citizen-badge">Unofficial · {e(net_label(s))}</span></span>'
             f'<span class="tf">{t1(s["temp_f"])}°F</span>'
-            f'<span class="tm">{e(hm(s["time"]))}</span></li>'
+            f'<span class="tm">{e(age_text(s))}</span></li>'
         )
     # keep coldest-first order across both kinds
     def _tf(li):
@@ -563,7 +571,9 @@ def sec_hdd(d):
 </section>"""
 
 
-# ---------------- home / citizen stations (CWOP) ----------------
+from home_cap import net_label, age_text, css as _cap_css, JS as _CAP_JS
+
+# ---------------- home / citizen stations (CWOP, amateur APRS, Ambient public) ----------------
 HOME_CSS = r"""
 .home-toggle{display:inline-flex;align-items:center;gap:10px;cursor:pointer;font-weight:600;user-select:none;margin:.2em 0 .6em}
 .home-toggle input{position:absolute;opacity:0;width:1px;height:1px}
@@ -586,6 +596,8 @@ html.home-on .home-off-note{display:none}
 @media(prefers-color-scheme:dark){.citizen-badge{color:#ffd48a;background:#3a2c12;border-color:#6b5220}.coldest li.home-row{border-color:#8a6a2a}.home-toggle .sw{background:#3a4650}}
 """
 
+HOME_CSS += _cap_css("html.home-on")
+
 HOME_JS = r"""
 (function(){
   var KEY='fbxw-home-stations';
@@ -600,6 +612,8 @@ HOME_JS = r"""
   window.addEventListener('storage', function(ev){ if(ev.key===KEY) set(on()); });
 })();
 """
+
+HOME_JS += _CAP_JS + "\n(function(){ if(window.fbxwCap){ fbxwCap('coldest-list',15); fbxwCap('home-list',15); } })();\n"
 
 def _hm_ak(s):
     t = t_ak(s) if s else None
@@ -620,22 +634,24 @@ def sec_home(d):
         dup = ' <span class="muted small">· also in area stations</span>' if s["id"] in official else ""
         items.append(
             f'<li><span class="nm">{e(s["name"])} <span class="muted small">({e(s["id"])})</span>{dup}'
-            f'<span class="src">{e(s.get("source") or "CWOP (citizen)")}</span></span>'
+            f'<span class="src">{e(s.get("source") or "CWOP (citizen)")} · unofficial</span></span>'
             f'<span class="tf">{t1(s["temp_f"])}°F</span>'
             f'<span class="ds">{s["distance_mi"]:.1f} mi {e(s.get("direction") or "")}</span>'
-            f'<span class="tm">{e(_hm_ak(s.get("time")))}</span></li>')
+            f'<span class="tm">{e(age_text(s))}</span></li>')
     excl = h.get("excluded") or []
     ex_txt = ""
     if excl:
-        ex_txt = '<p class="muted small home-only">Not shown: ' + "; ".join(
+        ex_txt = '<p class="muted small home-only">Left out as likely bad readings: ' + "; ".join(
             f'{e(x["name"])} ({e(x["id"])}), {e(x["reason"])}' for x in excl) + '.</p>'
     n_cat = h.get("catalog_count", len(rows) + len(excl))
+    by = h.get("counts_by_source") or {}
+    by_txt = " · ".join(f"{e(k)}: {v}" for k, v in sorted(by.items(), key=lambda kv: -kv[1]))
     body = f'<ul id="home-list">{"".join(items)}</ul>' if items else '<p class="muted home-only" id="home-list">No home stations with a fresh reading right now.</p>'
     return f'''<section id="home" class="card home">
-<h2>Home stations <span class="citizen-badge">Citizen / CWOP · not official</span></h2>
+<h2>Home stations <span class="citizen-badge">Unofficial · not quality-controlled</span></h2>
 <label class="home-toggle"><input type="checkbox" role="switch" aria-checked="false"><span class="sw" aria-hidden="true"></span><span>Show home stations</span></label>
-<p class="muted home-off-note">Off by default. Turn on to see personal weather stations run by citizens and ham radio operators (Citizen Weather Observer Program), and to add them to “Coldest right now”.</p>
+<p class="muted home-off-note">Off by default. Turn on to see {len(rows)} personal weather stations around Fairbanks (citizen, amateur-radio and Ambient Weather Network owners), and to add them to “Coldest right now”.</p>
 {body}
 {ex_txt}
-<p class="muted small home-only">{len(rows)} of {n_cat} CWOP stations within {h.get("radius_mi", 40):.0f} miles of downtown Fairbanks have a reading from the past 2 hours that passed the outlier check. Citizen data is not quality-controlled like official stations. Source: Citizen Weather Observer Program via NOAA MADIS, as published by the National Weather Service <a href="https://api.weather.gov/" rel="noopener">api.weather.gov</a>.</p>
+<p class="muted small home-only">{len(rows)} of {n_cat} stations within {h.get("radius_mi", 44):.0f} miles of downtown Fairbanks are shown: each has a reading from the past 2 hours that passed a bad-reading check against official and nearby stations. By source: {by_txt}. Home stations are not quality-controlled like official stations; sensors in sun or near buildings can read warm. Sources: Citizen Weather Observer Program (<a href="https://www.wxqa.com/" rel="noopener">CWOP</a>) via NOAA MADIS and the National Weather Service; amateur-radio <a href="https://www.aprs-is.net/" rel="noopener">APRS-IS</a>; stations their owners made public on the <a href="https://ambientweather.net/" rel="noopener">Ambient Weather Network</a> (locations rounded to about 1 km).</p>
 </section>'''

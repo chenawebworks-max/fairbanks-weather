@@ -721,13 +721,13 @@ def render_page(d):
 <span class="hint alt">On iPhone, open the app in Safari and add it to your Home Screen. On Android, download the app for home-screen widgets.</span></div>
 <a class="dl apk" href="https://akadventure.net/apps/fairbanks-weather.apk" rel="nofollow" download>Download</a>
 <a class="dl ios" href="https://akadventure.net/fairbanks-weather/app/">Open app</a>
-<a class="gh" href="https://github.com/chenawebworks-max/fairbanks-weather/releases/tag/v1.3.6">GitHub v1.3.6</a>
+<a class="gh" href="https://github.com/chenawebworks-max/fairbanks-weather/releases/tag/v1.3.7">GitHub v1.3.7</a>
 <button type="button" class="x" id="appban-x" aria-label="Dismiss">&times;</button>
 </aside>
 {body}
 </main>
 <footer class="foot"><div class="in">
-<p>Data: National Weather Service (observations, forecasts, alerts and daily climate report), NOAA Aviation Weather Center (METAR and TAF), FreeFlightMap (PAFA NOTAMs, from FAA data), NOAA Regional Climate Centers ACIS, Alaska DEC air monitoring, and NOAA Space Weather Prediction Center. Observations are preliminary and may be revised.</p>
+<p>Data: National Weather Service (observations, forecasts, alerts and daily climate report), NOAA Aviation Weather Center (METAR and TAF), FreeFlightMap (PAFA NOTAMs, from FAA data), the Citizen Weather Observer Program, APRS-IS and Ambient Weather Network public stations (unofficial home stations), NOAA Regional Climate Centers ACIS, Alaska DEC air monitoring, and NOAA Space Weather Prediction Center. Observations are preliminary and may be revised.</p>
 <p><a href="https://akadventure.net/">AK Adventure</a> · <a href="https://akadventure.net/aurora-viewing/">Northern Lights</a> · <a href="https://akridereport.akadventure.net/">Alaska Ride Report</a> · <a href="/fairbanks-weather/data.json">Weather data (JSON)</a> · <a href="https://github.com/chenawebworks-max/fairbanks-weather">GitHub</a></p>
 <p class="byline"><a href="https://chenawebworks.com" rel="noopener">by Chena Web Works</a></p>
 </div></footer>

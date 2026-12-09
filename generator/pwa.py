@@ -2,6 +2,7 @@
 import html, json, os, shutil
 from pathlib import Path
 from av_ui import sec_aviation, CSS as AV_CSS, JS as _AV_JS
+from home_cap import net_label, age_text, css as _cap_css, JS as _CAP_JS
 
 try:
     from PIL import Image, ImageDraw
@@ -223,7 +224,12 @@ CSS = CSS + AV_CSS + """
 .foot{margin:20px 16px;color:var(--mut);font-size:.8rem}
 .foot a{color:#e8f3f7}
 html.home-off .home-only{display:none}
+.rowl.citizen .nm{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.35}
+.rowl .tm{color:var(--mut);font-size:.8rem}
+.rowl .badge-un{display:inline-block;font-size:.68rem;font-weight:700;color:#ffd48a;border:1px solid #6b5220;background:#3a2c12;border-radius:999px;padding:0 7px;margin-left:6px;vertical-align:middle}
 """
+CSS = CSS + _cap_css("html:not(.home-off)")
+
 
 JS = r"""
 (function(){
@@ -290,13 +296,14 @@ JS = r"""
   }
   document.getElementById('refresh').addEventListener('click', function(){ poll(true); });
   document.addEventListener('visibilitychange', function(){ if(!document.hidden) poll(false); });
+  if(window.fbxwCap){ fbxwCap('coldest-rows',15); fbxwCap('home-rows',15); }
   lastOk=Date.now();
   setInterval(function(){ poll(false); }, 15*60*1000);
 })();
 """
 
 SW = r"""
-const CACHE='fbxw-app-v1.3.6';
+const CACHE='fbxw-app-v1.3.7';
 const SHELL=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./apple-touch-icon.png'];
 self.addEventListener('install', event=>{
   event.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()));
@@ -367,15 +374,22 @@ def render_app(data):
     stations = [s for s in (data.get("stations") or []) if s.get("temp_f") is not None]
     home = [s for s in ((data.get("home_stations") or {}).get("stations") or []) if s.get("temp_f") is not None]
     official_ids = {s.get("id") for s in stations}
-    cold_rows = []
-    for s in sorted(stations, key=lambda x: x["temp_f"]):
-        tag = f' · {e(s.get("community"))}' if s.get("community") else ""
-        cold_rows.append(f'<div class="rowl"><span class="nm">{e(s.get("name"))}{tag}</span><span class="tf">{e(deg1(s.get("temp_f")))}</span></div>')
-    home_rows = []
-    for s in sorted(home, key=lambda x: x["temp_f"]):
-        if s.get("id") in official_ids:
+    _hs = data.get("home_stations") or {}
+    home_html = ''.join(
+        f'<div class="rowl citizen"><span class="nm">{e(s.get("name"))} ({e(s.get("id"))})<span class="badge-un">Unofficial · {e(net_label(s))}</span><br><span class="tm">{e(s.get("source") or "")} · {s.get("distance_mi", 0):.1f} mi {e(s.get("direction") or "")} · {e(age_text(s))}</span></span><span class="tf">{e(deg1(s.get("temp_f")))}</span></div>'
+        for s in sorted(home, key=lambda x: x["temp_f"])) or '<p class="muted">No home stations in the latest update.</p>'
+    cold_pairs = []
+    for s_ in stations:
+        tag = f' · {e(s_.get("community"))}' if s_.get("community") else ""
+        cold_pairs.append((s_["temp_f"], f'<div class="rowl"><span class="nm">{e(s_.get("name"))}{tag}</span><span class="tf">{e(deg1(s_.get("temp_f")))}</span></div>'))
+    home_pairs = []
+    for s_ in home:
+        if s_.get("id") in official_ids:
             continue
-        home_rows.append(f'<div class="rowl home-only citizen"><span class="nm">{e(s.get("name"))} · Citizen (CWOP)</span><span class="tf">{e(deg1(s.get("temp_f")))}</span></div>')
+        cold_pairs.append((s_["temp_f"], f'<div class="rowl home-only citizen"><span class="nm">{e(s_.get("name"))}<span class="badge-un">Unofficial · {e(net_label(s_))}</span><br><span class="tm">{e(age_text(s_))}</span></span><span class="tf">{e(deg1(s_.get("temp_f")))}</span></div>'))
+    cold_pairs.sort(key=lambda x: x[0])
+    cold_rows = [h for _, h in cold_pairs]
+    home_rows = []
     areas = []
     for c in data.get("communities") or []:
         st = c.get("station") or {}
@@ -488,14 +502,13 @@ def render_app(data):
 {''.join(alerts)}
 <section class="card">
   <h2>Coldest right now</h2>
-  {''.join(cold_rows) or '<p class="muted">No station temperatures right now.</p>'}
-  {''.join(home_rows)}
+  <div id="coldest-rows">{''.join(cold_rows) or '<p class="muted">No station temperatures right now.</p>'}</div>
 </section>
 <section class="card">
-  <h2>Home stations</h2>
-  <label class="toggle"><input type="checkbox" id="home-toggle"> Show citizen / CWOP stations (off by default)</label>
-  <div class="home-only">{''.join(f'<div class="rowl citizen"><span class="nm">{e(s.get("name"))} ({e(s.get("id"))})</span><span class="tf">{e(deg1(s.get("temp_f")))}</span></div>' for s in home) or '<p class="muted">No home stations in the latest update.</p>'}</div>
-  <p class="muted">Citizen weather stations from NOAA MADIS / NWS APRSWXNET (CWOP). Not official observations.</p>
+  <h2>Home stations <span class="badge-un">Unofficial</span></h2>
+  <label class="toggle"><input type="checkbox" id="home-toggle"> Show home stations (off by default)</label>
+  <div class="home-only"><div id="home-rows">{home_html}</div></div>
+  <p class="muted home-only">{len(home)} of {_hs.get("catalog_count", len(home))} stations within {_hs.get("radius_mi", 44):.0f} miles with a reading from the past 2 hours that passed a bad-reading check. Not quality-controlled like official stations. Sources: CWOP via NOAA MADIS/NWS and APRS-IS (citizen and amateur-radio stations); Ambient Weather Network public stations (locations rounded to about 1 km).</p>
 </section>
 <section class="card">
   <h2>7-day forecast</h2>
@@ -516,6 +529,7 @@ def render_app(data):
 </section>
 {wc}
 <p class="foot">Sources: National Weather Service and other public feeds listed on the <a href="https://akadventure.net/fairbanks-weather/">Fairbanks Weather page</a>. Observations are preliminary.<br><a href="https://akadventure.net/">AK Adventure</a> · <a href="https://akadventure.net/aurora-viewing/">Northern Lights</a><br><span class="by"><a href="https://chenawebworks.com" rel="noopener">by Chena Web Works</a></span></p>
+<script>{_CAP_JS}</script>
 <script>{JS}</script>
 </body>
 </html>"""

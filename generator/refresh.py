@@ -445,8 +445,13 @@ def _fetch_aviation():
 
 def _home_stations(st):
     try:
+        try:
+            import aprs_listener
+            aprs_listener.ensure_running(os.path.dirname(os.path.abspath(__file__)), STATE, log=log)
+        except Exception as e:
+            log("aprs_listener", repr(e))
         import home_stations as hs
-        return hs.build(jget, STATE, st or [], now=NOW, log=log)
+        return hs.build(jget, STATE, st or [], now=NOW, log=log, ua=UA)
     except Exception as e:
         log("home_stations", repr(e))
         return None
@@ -720,7 +725,8 @@ def build():
                 "daily_history": "NOAA Regional Climate Centers ACIS, Fairbanks Intl AP",
                 "air_quality": "Alaska DEC Air Quality, public 72-hour monitoring data",
                 "aurora": "NOAA Space Weather Prediction Center",
-                "stations": "National Weather Service api.weather.gov station observations"}}
+                "stations": "National Weather Service api.weather.gov station observations",
+                "home_stations": "Unofficial stations: CWOP via NOAA MADIS/NWS and APRS-IS; Ambient Weather Network public stations"}}
     # widget summary (small, stable schema for the Android widget)
     w = {"updated": data["generated"], "updated_ak": data["generated_ak"], "page": PAGE_URL}
     if cur:

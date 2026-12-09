@@ -82,7 +82,7 @@ public class SettingsActivity extends AppCompatActivity {
         col.addView(dark);
 
         TextView note = new TextView(this);
-        note.setText("Version 1.3.6, by Chena Web Works (chenawebworks.com). Data from the National Weather Service and other public sources listed on akadventure.net/fairbanks-weather/. Widgets open this app. After installing over 1.0.0, add the small, medium or large widget again if one still says it couldn’t be added.");
+        note.setText("Version 1.3.7, by Chena Web Works (chenawebworks.com). Data from the National Weather Service and other public sources listed on akadventure.net/fairbanks-weather/. Widgets open this app. After installing over 1.0.0, add the small, medium or large widget again if one still says it couldn’t be added.");
         note.setTextColor(0xFFB9D3DF);
         note.setPadding(0, dp(16), 0, 0);
         col.addView(note);
