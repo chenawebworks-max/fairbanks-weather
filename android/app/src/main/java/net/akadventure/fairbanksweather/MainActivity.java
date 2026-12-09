@@ -6,6 +6,19 @@ import android.content.Intent;
 import android.net.Uri;
 import android.content.pm.PackageManager;
 import android.graphics.Typeface;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.Outline;
+import android.view.ViewOutlineProvider;
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
 import android.os.Bundle;
@@ -469,6 +482,10 @@ public class MainActivity extends AppCompatActivity {
             col.addView(section("Air quality and inversion", tv(sb.toString(), 14, 0xFFF2F8FB)));
         }
 
+        // Live webcams (v1.3.5): stills copied by the server into /fairbanks-weather/cams/
+        View cams = camsCard(d);
+        if (cams != null) col.addView(cams);
+
         // Wind chill
         if (cur.has("wind_chill_f")) {
             col.addView(section("Wind chill", tv(temp(cur.opt("wind_chill_f"), celsius)
@@ -700,6 +717,272 @@ public class MainActivity extends AppCompatActivity {
         auCol.addView(tv("Fairbanks sits under the auroral oval, so Kp 2–3 is often enough on a dark, clear night. Source: NOAA SWPC.", 12, 0xFF8AA8B5));
         return section("Aurora forecast", auCol);
     }
+    // ---- Live webcams (v1.3.5) -------------------------------------------------------------
+    private static final String SITE_BASE = "https://akadventure.net/fairbanks-weather/";
+    private static final ExecutorService CAM_POOL = Executors.newFixedThreadPool(2);
+    private static final class CamBmp { final Bitmap small, full; CamBmp(Bitmap s, Bitmap f) { small = s; full = f; } int bytes() { return small.getByteCount() + (full == small ? 0 : full.getByteCount()); } }
+    private static final android.util.LruCache<String, CamBmp> CAM_MEM = new android.util.LruCache<String, CamBmp>(12 * 1024 * 1024) {
+        @Override protected int sizeOf(String k, CamBmp b) { return b.bytes(); }
+    };
+
+    private View camsCard(JSONObject d) {
+        JSONArray cams = d.optJSONArray("cams");
+        if (cams == null || cams.length() == 0) return null;
+        LinearLayout body = new LinearLayout(this);
+        body.setOrientation(LinearLayout.VERTICAL);
+        TextView intro = tv("Stills are copied on the refresh cycle. Tap a picture to enlarge it; use the link under it to open the official camera.", 12, 0xFF8AA8B5);
+        intro.setPadding(0, dp(4), 0, dp(8));
+        body.addView(intro);
+        int shown = 0;
+        for (int i = 0; i < cams.length(); i++) {
+            JSONObject c = cams.optJSONObject(i);
+            if (c == null) continue;
+            body.addView(camItem(c));
+            shown++;
+        }
+        if (shown == 0) return null;
+        return section("Live webcams", body);
+    }
+
+    private View camItem(JSONObject c) {
+        String title = s(c, "title");
+        String kind = s(c, "kind");
+        String credit = s(c, "credit");
+        String page = s(c, "page");
+        String local = s(c, "local");
+        boolean still = !local.isEmpty() && !"link".equals(kind) && !"live-video".equals(kind);
+        boolean ok = c.optBoolean("ok", false);
+
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(0xFF0B1520);
+        bg.setCornerRadius(dp(14));
+        box.setBackground(bg);
+        box.setClipToOutline(true);
+        box.setOutlineProvider(new ViewOutlineProvider() {
+            @Override public void getOutline(View v, Outline o) { o.setRoundRect(0, 0, v.getWidth(), v.getHeight(), dp(14)); }
+        });
+        LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(-1, -2);
+        blp.bottomMargin = dp(10);
+        box.setLayoutParams(blp);
+
+        if (still && ok) {
+            ImageView iv = new ImageView(this);
+            iv.setScaleType(ImageView.ScaleType.CENTER_CROP);
+            iv.setAdjustViewBounds(false);
+            iv.setBackgroundColor(0xFF0B1520);
+            iv.setContentDescription(title);
+            String url = SITE_BASE + local + "?t=" + Uri.encode(s(c, "fetched"));
+            String key = s(c, "id") + "|" + s(c, "fetched");
+            FrameLayout frame = new FrameLayout(this);
+            frame.addView(iv, new FrameLayout.LayoutParams(-1, -1));
+            TextView status = tv("Loading…", 13, 0xFF8AA8B5);
+            status.setGravity(Gravity.CENTER);
+            frame.addView(status, new FrameLayout.LayoutParams(-1, -1));
+            box.addView(frame, new LinearLayout.LayoutParams(-1, dp(230)));
+            final String fTitle = title, fPage = page;
+            iv.setOnClickListener(v -> {
+                Bitmap b = (Bitmap) iv.getTag(R.id.cam_full);
+                if (b != null) showCamFull(b, fTitle, fPage);
+            });
+            loadCam(url, key, s(c, "id"), iv, status);
+        } else {
+            String msg;
+            if (still) msg = "Image unavailable right now.";
+            else msg = s(c, "note");
+            if (msg.isEmpty()) msg = title;
+            TextView ph = tv(msg, 13, 0xFFB9D3DF);
+            ph.setPadding(dp(10), dp(14), dp(10), dp(6));
+            box.addView(ph);
+        }
+
+        LinearLayout meta = new LinearLayout(this);
+        meta.setOrientation(LinearLayout.VERTICAL);
+        meta.setPadding(dp(10), dp(8), dp(10), dp(10));
+        TextView t = tv(title, 15, 0xFFF2F8FB);
+        t.setTypeface(Typeface.DEFAULT_BOLD);
+        meta.addView(t);
+        StringBuilder cr = new StringBuilder();
+        if (!credit.isEmpty()) cr.append("live-video".equals(kind) ? credit : "Photo: " + credit);
+        String taken = camTime(s(c, "taken"));
+        if (!taken.isEmpty()) { if (cr.length() > 0) cr.append(" · "); cr.append(taken).append(" AKST"); }
+        if (cr.length() > 0) meta.addView(tv(cr.toString(), 12, 0xFFB9D3DF));
+        if (!page.isEmpty()) {
+            String label = "live-video".equals(kind) ? "Live video" : ("link".equals(kind) ? "Open cameras" : "Open live camera");
+            TextView link = tv(label + " ↗", 13, 0xFF8FDCF2);
+            link.setPadding(0, dp(4), 0, dp(2));
+            final String fPage = page;
+            link.setOnClickListener(v -> openUrl(fPage));
+            meta.addView(link);
+        }
+        if (s(c, "note").contains("Supplementary")) {
+            meta.addView(tv("Supplementary situational-awareness images; not for determining flight weather minimums.", 11, 0xFF8AA8B5));
+        }
+        box.addView(meta);
+        return box;
+    }
+
+    private String camTime(String iso) {
+        if (iso == null || iso.isEmpty()) return "";
+        String[] pats = {"yyyy-MM-dd'T'HH:mm:ss.SSSXXX", "yyyy-MM-dd'T'HH:mm:ssXXX", "EEE, dd MMM yyyy HH:mm:ss zzz"};
+        for (String p : pats) {
+            try {
+                SimpleDateFormat in = new SimpleDateFormat(p, Locale.US);
+                Date dt = in.parse(iso);
+                SimpleDateFormat out = new SimpleDateFormat("h:mm a", Locale.US);
+                out.setTimeZone(TimeZone.getTimeZone("America/Anchorage"));
+                return out.format(dt);
+            } catch (Exception ignored) {}
+        }
+        return "";
+    }
+
+    private void openUrl(String url) {
+        try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); } catch (Exception ignored) {}
+    }
+
+    /** Tap to enlarge: full-screen dialog with the full-resolution still; tap or Back to close. */
+    private void showCamFull(Bitmap bmp, String title, String page) {
+        final android.app.Dialog dlg = new android.app.Dialog(this, android.R.style.Theme_Black_NoTitleBar_Fullscreen);
+        FrameLayout root = new FrameLayout(this);
+        root.setBackgroundColor(0xFF000000);
+        ImageView big = new ImageView(this);
+        big.setImageBitmap(bmp);
+        big.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        big.setContentDescription(title);
+        root.addView(big, new FrameLayout.LayoutParams(-1, -1));
+        LinearLayout cap = new LinearLayout(this);
+        cap.setOrientation(LinearLayout.VERTICAL);
+        cap.setBackgroundColor(0xB3000000);
+        cap.setPadding(dp(14), dp(10), dp(14), dp(14));
+        cap.addView(tv(title, 16, 0xFFFFFFFF));
+        LinearLayout row = h();
+        TextView close = tv("✕ Close", 14, 0xFF8FDCF2);
+        close.setPadding(0, dp(6), dp(24), dp(4));
+        close.setOnClickListener(v -> dlg.dismiss());
+        row.addView(close);
+        if (page != null && !page.isEmpty()) {
+            TextView open = tv("Open live camera ↗", 14, 0xFF8FDCF2);
+            open.setPadding(0, dp(6), 0, dp(4));
+            open.setOnClickListener(v -> openUrl(page));
+            row.addView(open);
+        }
+        cap.addView(row);
+        FrameLayout.LayoutParams clp = new FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM);
+        root.addView(cap, clp);
+        big.setOnClickListener(v -> dlg.dismiss());
+        dlg.setContentView(root);
+        dlg.show();
+    }
+
+    private File camCacheDir() {
+        File dir = new File(getCacheDir(), "cams");
+        if (!dir.exists()) dir.mkdirs();
+        return dir;
+    }
+
+    private static String safeName(String id) { return id.replaceAll("[^A-Za-z0-9_-]", "_"); }
+
+    private void loadCam(String url, String key, String id, ImageView thumb, TextView status) {
+        CamBmp mem = CAM_MEM.get(key);
+        if (mem != null) { applyCam(thumb, status, mem.small, mem.full); return; }
+        final android.content.Context app = getApplicationContext();
+        CAM_POOL.execute(() -> {
+            File dir = new File(app.getCacheDir(), "cams");
+            if (!dir.exists()) dir.mkdirs();
+            String base = safeName(id);
+            File cached = new File(dir, base + "-" + Integer.toHexString(key.hashCode()) + ".jpg");
+            byte[] data = null;
+            boolean fresh = false;
+            try {
+                HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
+                try {
+                    c.setConnectTimeout(15000);
+                    c.setReadTimeout(25000);
+                    c.setRequestProperty("User-Agent", "FairbanksWeather/1.3.5 (https://akadventure.net/fairbanks-weather/)");
+                    if (c.getResponseCode() == 200) {
+                        InputStream in = c.getInputStream();
+                        ByteArrayOutputStream bos = new ByteArrayOutputStream();
+                        byte[] buf = new byte[8192];
+                        int n;
+                        while ((n = in.read(buf)) > 0) bos.write(buf, 0, n);
+                        in.close();
+                        data = bos.toByteArray();
+                        fresh = data.length > 0;
+                    }
+                } finally { c.disconnect(); }
+            } catch (Exception ignored) {}
+            if (fresh) {
+                try {
+                    File tmp = new File(dir, cached.getName() + ".tmp");
+                    FileOutputStream fo = new FileOutputStream(tmp);
+                    fo.write(data); fo.close();
+                    if (cached.exists()) cached.delete();
+                    if (!tmp.renameTo(cached)) tmp.delete();
+                    // drop older frames for this camera
+                    File[] old = dir.listFiles();
+                    if (old != null) for (File f : old) if (f.getName().startsWith(base + "-") && !f.equals(cached)) f.delete();
+                } catch (Exception ignored) {}
+            } else {
+                // offline or server hiccup: use the newest saved frame for this camera
+                File[] saved = dir.listFiles();
+                File best = null;
+                if (saved != null) for (File f : saved) if (f.getName().startsWith(base + "-") && f.getName().endsWith(".jpg") && (best == null || f.lastModified() > best.lastModified())) best = f;
+                if (best != null) {
+                    try {
+                        FileInputStream fi = new FileInputStream(best);
+                        ByteArrayOutputStream bos = new ByteArrayOutputStream();
+                        byte[] buf = new byte[8192];
+                        int n;
+                        while ((n = fi.read(buf)) > 0) bos.write(buf, 0, n);
+                        fi.close();
+                        data = bos.toByteArray();
+                    } catch (Exception ignored) {}
+                }
+            }
+            Bitmap full = null, small = null;
+            if (data != null && data.length > 0) {
+                try {
+                    BitmapFactory.Options o = new BitmapFactory.Options();
+                    o.inJustDecodeBounds = true;
+                    BitmapFactory.decodeByteArray(data, 0, data.length, o);
+                    int sample = 1;
+                    while (o.outWidth / (sample * 2) >= 1600 || o.outHeight / (sample * 2) >= 1600) sample *= 2;
+                    o.inJustDecodeBounds = false;
+                    o.inSampleSize = sample;
+                    full = BitmapFactory.decodeByteArray(data, 0, data.length, o);
+                    if (full != null) {
+                        int tw = Math.max(480, getResources().getDisplayMetrics().widthPixels);
+                        if (full.getWidth() > tw * 1.5) {
+                            int th = Math.round(full.getHeight() * (tw * 1.5f / full.getWidth()));
+                            small = Bitmap.createScaledBitmap(full, Math.round(tw * 1.5f), th, true);
+                        } else small = full;
+                    }
+                } catch (Throwable ignored) {}
+            }
+            final Bitmap fFull = full, fSmall = small;
+            final boolean fFresh = fresh;
+            runOnUiThread(() -> {
+                if (isFinishing() || isDestroyed()) return;
+                if (fFull == null) {
+                    status.setText("Image unavailable right now.");
+                    status.setVisibility(View.VISIBLE);
+                    return;
+                }
+                CAM_MEM.put(key, new CamBmp(fSmall, fFull));
+                applyCam(thumb, status, fSmall, fFull);
+                if (!fFresh) { status.setText("Showing last saved image (offline)."); status.setVisibility(View.VISIBLE); }
+            });
+        });
+    }
+
+    private void applyCam(ImageView thumb, TextView status, Bitmap small, Bitmap full) {
+        thumb.setImageBitmap(small);
+        thumb.setTag(R.id.cam_full, full);
+        status.setVisibility(View.GONE);
+    }
+
     private void openChena() {
         try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://chenawebworks.com"))); }
         catch (Exception ignored) {}
@@ -708,7 +991,7 @@ public class MainActivity extends AppCompatActivity {
     private void showAbout() {
         new AlertDialog.Builder(this)
                 .setTitle("Fairbanks Weather")
-                .setMessage("Version 1.3.3\nby Chena Web Works\n\nData from the National Weather Service and other public sources listed on the Fairbanks Weather page. Observations are preliminary.")
+                .setMessage("Version 1.3.5\nby Chena Web Works\n\nData from the National Weather Service and other public sources listed on the Fairbanks Weather page. Observations are preliminary.")
                 .setPositiveButton("OK", null)
                 .setNeutralButton("Chena Web Works", (d, w) -> openChena())
                 .show();

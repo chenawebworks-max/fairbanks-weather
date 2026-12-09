@@ -47,16 +47,18 @@ Live site: [akadventure.net/fairbanks-weather](https://akadventure.net/fairbanks
 
 ### Android
 
-Install the signed APK from the latest GitHub Release (v1.3.4):
+**What's new in 1.3.5:** the Android app now has a **Live webcams** card with the same camera stills as the website (FAA WeatherCams for Fairbanks Intl and Eielson, and the Poker Flat all-sky camera). Tap a picture to enlarge it; the link under each picture opens the official camera. The explore.org aurora cam and Alaska 511 road cameras are listed as links. Frames are cached, so the last saved image shows if you are offline.
 
-- [fairbanks-weather-1.3.4.apk](https://github.com/chenawebworks-max/fairbanks-weather/releases/download/v1.3.4/fairbanks-weather-1.3.4.apk)
+Install the signed APK from the latest GitHub Release (v1.3.5):
+
+- [fairbanks-weather-1.3.5.apk](https://github.com/chenawebworks-max/fairbanks-weather/releases/download/v1.3.5/fairbanks-weather-1.3.5.apk)
 - Mirror: [akadventure.net/apps/fairbanks-weather.apk](https://akadventure.net/apps/fairbanks-weather.apk)
-- Release page: [v1.3.4](https://github.com/chenawebworks-max/fairbanks-weather/releases/tag/v1.3.4)
+- Release page: [v1.3.5](https://github.com/chenawebworks-max/fairbanks-weather/releases/tag/v1.3.5)
 
-**SHA-256** of `fairbanks-weather-1.3.4.apk`:
+**SHA-256** of `fairbanks-weather-1.3.5.apk`:
 
 ```
-349602cd81765aa6e993a510e2d313e0e99406ae9bdd2ebf9f4d37d00a5d93c5
+667960d0ab37d4c2ebaccd2beef2f0850e106c1ab3e70ccefd648c7a8a025206
 ```
 
 **Signing certificate SHA-256:**
@@ -65,7 +67,7 @@ Install the signed APK from the latest GitHub Release (v1.3.4):
 4793a611cfa51303a2cd035206aa844be175a6261b7c4ead2855c34b134f0cb8
 ```
 
-> **Updating from 1.3.1 or earlier: uninstall the old app first.** Versions 1.1 through 1.3.1 have a bug that can make widgets request weather data over and over. 1.3.2 and later fix it, but they are signed with a new certificate, so Android won't install them over an older version. Uninstall Fairbanks Weather, install 1.3.3, then add your widgets again. 1.3.3 installs over 1.3.2, and 1.3.4 installs over 1.3.3.
+> **Updating from 1.3.1 or earlier: uninstall the old app first.** Versions 1.1 through 1.3.1 have a bug that can make widgets request weather data over and over. 1.3.2 and later fix it, but they are signed with a new certificate, so Android won't install them over an older version. Uninstall Fairbanks Weather, install 1.3.3, then add your widgets again. 1.3.3 installs over 1.3.2, 1.3.4 installs over 1.3.3, and 1.3.5 installs over 1.3.4.
 
 #### Sideload steps
 
