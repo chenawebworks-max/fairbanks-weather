@@ -22,6 +22,7 @@ import java.util.concurrent.Executors;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
 import android.os.Bundle;
+import android.text.SpannableStringBuilder;
 import android.text.TextUtils;
 import android.view.Gravity;
 import android.view.View;
@@ -333,6 +334,10 @@ public class MainActivity extends AppCompatActivity {
         skyFrame.addView(n, new FrameLayout.LayoutParams(-1, -2));
         now.addView(skyFrame);
         col.addView(now);
+
+        // PAFA aviation card (v1.3.6): flight category, decoded METAR, TAF line, NOTAM count; tap for details
+        View avc = aviationCard(d);
+        if (avc != null) col.addView(avc);
 
         // Aurora directly under current conditions, before Next hours
         View aurora = auroraCard(d);
@@ -983,6 +988,102 @@ public class MainActivity extends AppCompatActivity {
         status.setVisibility(View.GONE);
     }
 
+    // ---- PAFA aviation card (v1.3.6) ------------------------------------------------------
+    private View aviationCard(JSONObject d) {
+        final JSONObject av = d.optJSONObject("aviation");
+        if (av == null) return null;
+        JSONObject m = av.optJSONObject("metar");
+        JSONObject taf = av.optJSONObject("taf");
+        JSONObject n = av.optJSONObject("notams");
+        float density = getResources().getDisplayMetrics().density;
+        MaterialCardView c = card();
+        LinearLayout in = inner();
+        LinearLayout head = h();
+        head.addView(tv("PAFA aviation", 18, 0xFF5CCFE6));
+        LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(-2, -2);
+        plp.leftMargin = dp(10);
+        head.addView(AviationActivity.pill(this, av.optString("category"), density), plp);
+        in.addView(head);
+        String sub = "Fairbanks Intl";
+        if (m != null && !m.optString("time_ak").isEmpty()) sub += " · METAR " + m.optString("time_ak");
+        if (!av.optString("category_name").isEmpty()) sub += " · " + av.optString("category_name");
+        TextView st = tv(sub, 12, 0xFF8AA8B5);
+        st.setPadding(0, dp(2), 0, dp(8));
+        in.addView(st);
+        if (m != null) {
+            if (av.optInt("metar_age_min", 0) > 90) {
+                TextView old = tv("This observation is " + (Math.round(av.optInt("metar_age_min") / 6.0) / 10.0) + " hours old.", 13, 0xFFFFD166);
+                old.setPadding(0, 0, 0, dp(6));
+                in.addView(old);
+            }
+            String temp = (m.isNull("temp_f") ? "—" : m.optInt("temp_f") + "°F") + " / " + (m.isNull("dewpoint_f") ? "—" : m.optInt("dewpoint_f") + "°F");
+            String alt = m.isNull("altimeter_inhg") ? m.optString("altimeter") : String.format(Locale.US, "%.2f inHg", m.optDouble("altimeter_inhg"));
+            in.addView(avRow("Wind", m.optString("wind"), "Visibility", m.optString("visibility")));
+            in.addView(avRow("Ceiling", m.optString("ceiling"), "Temp / dew point", temp));
+            String wx = m.optString("weather");
+            in.addView(avRow("Altimeter", alt, wx.isEmpty() || wx.startsWith("None") ? "" : "Weather", wx.startsWith("None") ? "" : wx));
+        } else {
+            in.addView(tv("Latest METAR unavailable right now.", 14, 0xFFB9D3DF));
+        }
+        SpannableStringBuilder tl = new SpannableStringBuilder();
+        avAppend(tl, "TAF  ", 0xFFF2F8FB, true);
+        avAppend(tl, taf != null ? taf.optString("summary") : "unavailable right now", 0xFFD8E8F2, false);
+        TextView tt = new TextView(this);
+        tt.setText(tl);
+        tt.setTextSize(14);
+        tt.setPadding(0, dp(8), 0, 0);
+        in.addView(tt);
+        SpannableStringBuilder nl = new SpannableStringBuilder();
+        avAppend(nl, "NOTAMs  ", 0xFFF2F8FB, true);
+        if (n == null || !n.optBoolean("ok", true) || n.isNull("count")) {
+            avAppend(nl, "unavailable right now", 0xFFD8E8F2, false);
+        } else {
+            avAppend(nl, n.optInt("count") + " active", 0xFFD8E8F2, false);
+            int cl = n.optInt("closures"), nv = n.optInt("nav_outages");
+            if (cl > 0) avAppend(nl, "  ·  ⚠ " + cl + (cl > 1 ? " closures" : " closure") + " (runway/taxiway/airport)", 0xFFFF8A80, true);
+            if (nv > 0) avAppend(nl, "  ·  ⚠ " + nv + " nav/equipment outage" + (nv > 1 ? "s" : ""), 0xFFFFC857, true);
+            if (cl == 0 && nv == 0) avAppend(nl, "  ·  no closures or nav outages listed", 0xFF8AA8B5, false);
+        }
+        TextView nt = new TextView(this);
+        nt.setText(nl);
+        nt.setTextSize(14);
+        nt.setPadding(0, dp(6), 0, 0);
+        in.addView(nt);
+        TextView hint = tv("Tap for METAR, TAF and every NOTAM ›", 13, 0xFF8FDCF2);
+        hint.setPadding(0, dp(10), 0, 0);
+        in.addView(hint);
+        c.addView(in);
+        c.setOnClickListener(v -> startActivity(new Intent(this, AviationActivity.class)));
+        return c;
+    }
+
+    private View avRow(String k1, String v1, String k2, String v2) {
+        LinearLayout r = new LinearLayout(this);
+        r.setOrientation(LinearLayout.HORIZONTAL);
+        r.setPadding(0, dp(3), 0, dp(3));
+        r.addView(avCell(k1, v1), new LinearLayout.LayoutParams(0, -2, 1));
+        r.addView(avCell(k2, v2), new LinearLayout.LayoutParams(0, -2, 1));
+        return r;
+    }
+
+    private View avCell(String k, String v) {
+        LinearLayout cell = new LinearLayout(this);
+        cell.setOrientation(LinearLayout.VERTICAL);
+        if (k.isEmpty()) return cell;
+        cell.addView(tv(k.toUpperCase(Locale.US), 10, 0xFF8AA8B5));
+        TextView val = tv(v, 15, 0xFFF2F8FB);
+        val.setTypeface(Typeface.DEFAULT_BOLD);
+        cell.addView(val);
+        return cell;
+    }
+
+    private static void avAppend(SpannableStringBuilder sb, String s, int color, boolean bold) {
+        int st = sb.length();
+        sb.append(s);
+        sb.setSpan(new android.text.style.ForegroundColorSpan(color), st, sb.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        if (bold) sb.setSpan(new android.text.style.StyleSpan(Typeface.BOLD), st, sb.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+    }
+
     private void openChena() {
         try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://chenawebworks.com"))); }
         catch (Exception ignored) {}
@@ -991,7 +1092,7 @@ public class MainActivity extends AppCompatActivity {
     private void showAbout() {
         new AlertDialog.Builder(this)
                 .setTitle("Fairbanks Weather")
-                .setMessage("Version 1.3.5\nby Chena Web Works\n\nData from the National Weather Service and other public sources listed on the Fairbanks Weather page. Observations are preliminary.")
+                .setMessage("Version 1.3.6\nby Chena Web Works\n\nData from the National Weather Service and other public sources listed on the Fairbanks Weather page. Observations are preliminary.")
                 .setPositiveButton("OK", null)
                 .setNeutralButton("Chena Web Works", (d, w) -> openChena())
                 .show();

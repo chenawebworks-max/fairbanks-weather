@@ -22,6 +22,7 @@
         </activity>
         <activity android:name=".SettingsActivity" android:exported="false" android:label="Settings"/>
         <activity android:name=".StationActivity" android:exported="false" android:label="Choose station"/>
+        <activity android:name=".AviationActivity" android:exported="false" android:label="PAFA aviation"/>
         <receiver android:name=".WidgetSmallProvider" android:exported="true" android:label="@string/widget_label_small">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>

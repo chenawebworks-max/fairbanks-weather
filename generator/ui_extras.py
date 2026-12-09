@@ -238,6 +238,7 @@ EXTRA_JS = r"""
       var img=document.querySelector('img[data-cam="'+c.id+'"]');
       if(img){ img.src=c.local+'?t='+encodeURIComponent(c.fetched||d.generated||Date.now()); }
     });
+    if(window.fbxwAvRender && d.aviation){ try{ window.fbxwAvRender(d.aviation); }catch(e){} }
   }
   function homeList(d){ var h=d.home_stations||{}; return (h.stations||[]).filter(function(s){return s.temp_f!=null;}); }
   function esc(s){ return String(s||'').replace(/[&<>"']/g,function(ch){return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]);}); }

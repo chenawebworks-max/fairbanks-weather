@@ -1,6 +1,7 @@
 """Installable Fairbanks Weather home-screen web app (PWA) for iPhone and others."""
 import html, json, os, shutil
 from pathlib import Path
+from av_ui import sec_aviation, CSS as AV_CSS, JS as _AV_JS
 
 try:
     from PIL import Image, ImageDraw
@@ -213,6 +214,9 @@ body.is-offline .offline{display:block}
 .cams img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
 .cams figcaption{padding:8px 10px;font-size:.85rem;color:#b9d3df}
 .cams a{color:#8fdcf2}
+.av{background:#0f2a38}.av h2{display:flex;align-items:center;flex-wrap:wrap}
+"""
+CSS = CSS + AV_CSS + """
 .toggle{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:.9rem;color:var(--mut)}
 .toggle input{accent-color:var(--acc)}
 .muted{color:var(--mut);font-size:.85rem}
@@ -249,6 +253,7 @@ JS = r"""
     if((el=$('ovation')) && au.ovation_prob!=null) el.textContent=au.ovation_prob+'% chance overhead (OVATION)';
     var sec=$('aurora');
     if(sec && au.chance) sec.className='card aurora '+(au.chance||'').toLowerCase();
+    if(window.fbxwAvRender && d.aviation){ try{ window.fbxwAvRender(d.aviation); }catch(e){} }
   }
   // Polling guard (v1.3.2): auto polls at most every 15 min, manual at most once a minute,
   // failures back off from 5 min (5, 10, 20 ... capped at 6 h). Never retries immediately.
@@ -291,7 +296,7 @@ JS = r"""
 """
 
 SW = r"""
-const CACHE='fbxw-app-v1.3.2';
+const CACHE='fbxw-app-v1.3.6';
 const SHELL=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./apple-touch-icon.png'];
 self.addEventListener('install', event=>{
   event.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()));
@@ -465,6 +470,7 @@ def render_app(data):
   <div class="hilo" id="hilo">H:{e(deg(w.get("today_high_f")))}  L:{e(deg(w.get("today_low_f")))}</div>
   <div class="upd" id="upd">Updated {e(gen)}</div>
 </section>
+{sec_aviation(data)}
 <section class="card aurora{e(au_class)}" id="aurora">
   <h2>Aurora forecast</h2>
   <div class="aurora-top">

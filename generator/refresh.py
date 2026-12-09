@@ -435,6 +435,14 @@ def _fetch_cams():
         log("cams", repr(e))
         return []
 
+def _fetch_aviation():
+    try:
+        import aviation
+        return aviation.fetch_aviation(STATE, UA, now=NOW, log=log)
+    except Exception as e:
+        log("aviation", repr(e))
+        return None
+
 def _home_stations(st):
     try:
         import home_stations as hs
@@ -684,14 +692,14 @@ def build():
     with ThreadPoolExecutor(8) as ex:
         f_cur = ex.submit(current); f_fc = ex.submit(forecasts); f_al = ex.submit(alerts); f_cli = ex.submit(climate)
         f_dh = ex.submit(daily_history); f_hh = ex.submit(hourly_history); f_st = ex.submit(stations)
-        f_cam = ex.submit(_fetch_cams)
+        f_cam = ex.submit(_fetch_cams); f_av = ex.submit(_fetch_aviation)
         f_aq = ex.submit(air_quality); f_au = ex.submit(aurora)
         def safe(f, name):
             try: return f.result()
             except Exception as e: log(name, "failed", repr(e)); return None
         cur = safe(f_cur, "current"); fc = safe(f_fc, "forecast") or ([], [], None); al = safe(f_al, "alerts")
         cli = safe(f_cli, "climate"); dh = safe(f_dh, "daily"); hh = safe(f_hh, "hourlyhist"); st = safe(f_st, "stations")
-        cams = safe(f_cam, "cams")
+        cams = safe(f_cam, "cams"); av = safe(f_av, "aviation")
         aq = safe(f_aq, "aq"); au = safe(f_au, "aurora")
     hourly, daily, fupd = fc
     # today's observed high/low so far from hourly METAR history if CLI is preliminary/missing
@@ -699,13 +707,14 @@ def build():
             "today": TODAY.isoformat(), "location": {"name": "Fairbanks, Alaska", "lat": LAT, "lon": LON, "station": "PAFA"},
             "current": cur, "hourly": hourly, "daily": daily, "forecast_updated": fupd, "alerts": al,
             "climate": cli, "daily_history": dh, "hourly_history": hh, "stations": st,
-            "communities": _communities(st), "cams": cams,
+            "communities": _communities(st), "cams": cams, "aviation": av,
             "home_stations": _home_stations(st),
             "air_quality": aq, "aurora": au,
             "daylight": daylight(cli),
             "sources": {
                 "observations": "National Weather Service (api.weather.gov), Fairbanks Intl Airport (PAFA)",
                 "metar": "NOAA Aviation Weather Center METAR, PAFA",
+                "aviation": "NOAA Aviation Weather Center METAR and TAF; NOTAMs from FreeFlightMap (FAA NOTAM data)",
                 "forecast": "National Weather Service forecast, Fairbanks Metro Area",
                 "climate": "NWS Fairbanks daily climate report (CLIFAI)",
                 "daily_history": "NOAA Regional Climate Centers ACIS, Fairbanks Intl AP",
@@ -757,7 +766,7 @@ def main():
         try: prev = json.load(open(p))
         except Exception: prev = None
     if prev:
-        for k in ("current", "climate", "air_quality", "aurora", "daily_history", "hourly_history", "stations", "communities", "cams", "home_stations"):
+        for k in ("current", "climate", "air_quality", "aurora", "daily_history", "hourly_history", "stations", "communities", "cams", "home_stations", "aviation"):
             if not data.get(k) and prev.get(k):
                 data[k] = prev[k]; data.setdefault("stale", []).append(k)
         if not data.get("hourly") and prev.get("hourly"): data["hourly"] = prev["hourly"]
