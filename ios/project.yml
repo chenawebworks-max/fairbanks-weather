@@ -1,0 +1,81 @@
+name: FairbanksWeather
+options:
+  bundleIdPrefix: net.akadventure
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+  generateEmptyDirectories: true
+  xcodeVersion: "16.0"
+settings:
+  base:
+    MARKETING_VERSION: "1.4.0"
+    CURRENT_PROJECT_VERSION: "1"
+    SWIFT_VERSION: "5.0"
+    TARGETED_DEVICE_FAMILY: "1"
+    IPHONEOS_DEPLOYMENT_TARGET: "17.0"
+    CODE_SIGN_STYLE: Automatic
+    DEVELOPMENT_TEAM: ""
+    CODE_SIGNING_ALLOWED: NO
+    CODE_SIGNING_REQUIRED: NO
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+targets:
+  FairbanksWeather:
+    type: application
+    platform: iOS
+    sources:
+      - path: FairbanksWeather
+      - path: Shared
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: net.akadventure.fairbanksweather
+        PRODUCT_NAME: Fairbanks Weather
+        INFOPLIST_FILE: FairbanksWeather/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        CODE_SIGN_ENTITLEMENTS: FairbanksWeather/FairbanksWeather.entitlements
+        SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD: NO
+        SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO
+    entitlements:
+      path: FairbanksWeather/FairbanksWeather.entitlements
+    dependencies:
+      - target: FairbanksWeatherWidgets
+        embed: true
+    scheme:
+      testTargets:
+        - FairbanksWeatherTests
+  FairbanksWeatherWidgets:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: FairbanksWeatherWidgets
+      - path: Shared
+      - path: FairbanksWeather/Assets.xcassets
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: net.akadventure.fairbanksweather.widgets
+        PRODUCT_NAME: FairbanksWeatherWidgets
+        INFOPLIST_FILE: FairbanksWeatherWidgets/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        CODE_SIGN_ENTITLEMENTS: FairbanksWeatherWidgets/FairbanksWeatherWidgets.entitlements
+        LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks"
+        SKIP_INSTALL: YES
+    entitlements:
+      path: FairbanksWeatherWidgets/FairbanksWeatherWidgets.entitlements
+  FairbanksWeatherTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: FairbanksWeatherTests
+        excludes:
+          - Fixtures/**
+      - path: FairbanksWeatherTests/Fixtures
+        buildPhase: resources
+        type: group
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: net.akadventure.fairbanksweather.tests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/Fairbanks Weather.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Fairbanks Weather"
+        BUNDLE_LOADER: "$(TEST_HOST)"
+    dependencies:
+      - target: FairbanksWeather

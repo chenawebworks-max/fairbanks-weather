@@ -35,3 +35,18 @@ venv/
 # Generator output and local renders
 /out/
 /renders/
+
+# iOS / Xcode
+ios/build/
+ios/DerivedData/
+ios/**/xcuserdata/
+ios/**/*.xcuserstate
+ios/ExportOptions.plist
+ios/fastlane/report.xml
+ios/fastlane/Preview.html
+ios/fastlane/screenshots/
+*.ipa
+*.dSYM.zip
+AuthKey_*.p8
+*.mobileprovision
+*.p12

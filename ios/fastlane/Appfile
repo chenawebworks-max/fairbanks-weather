@@ -1,0 +1,2 @@
+app_identifier "net.akadventure.fairbanksweather"
+# team_id is read from DEVELOPMENT_TEAM at runtime; do not commit a Team ID here.
