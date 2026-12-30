@@ -103,7 +103,7 @@ public final class UpdateChecker {
 
     static boolean allowedUrl(String u) {
         try {
-            Uri x = Uri.parse(u);
+            java.net.URI x = java.net.URI.create(u);
             return "https".equalsIgnoreCase(x.getScheme()) && APK_HOST.equalsIgnoreCase(x.getHost()) && u.toLowerCase(Locale.US).endsWith(".apk");
         } catch (Exception e) { return false; }
     }

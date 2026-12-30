@@ -78,7 +78,8 @@ Screenshots are mobile-sized captures of the live web page and iPhone web app (v
   - **Simple flight plan**: origin, destination, optional waypoints, departure time and cruise speed. Returns the great-circle distance, course and time en route, a route map, weather and NOTAMs at both ends, and alerts along the route, with a green/yellow/red summary
   - **TFRs**: active and upcoming Temporary Flight Restrictions within 30 nm of an airport, and at the origin, destination and within 20 nm of a flight plan route, drawn on the route map, with NOTAM id, type, times (Alaska time), altitude range and area
   - Not for flight planning; get an official briefing (1-800-WX-BRIEF / 1800wxbrief.com)
-- **In-app update checker** (v1.3.11, Android): the app checks `https://akadventure.net/apps/latest.json` on launch (at most once a day) and in Settings, shows an "Update available" banner, and Settings has **Check for updates** and **Update now**. Update now downloads the new APK with a progress bar, checks its SHA-256 and signing certificate, and opens the Android installer for you to confirm. Nothing installs by itself.
+- **In-app update checker** (v1.3.11, sideload Android APK): the sideload app checks `https://akadventure.net/apps/latest.json` on launch (at most once a day) and in Settings, shows an "Update available" banner, and Settings has **Check for updates** and **Update now**. Update now downloads the new APK with a progress bar, checks its SHA-256 and signing certificate, and opens the Android installer for you to confirm. Nothing installs by itself.
+- **Google Play updates** (v1.4.0, Play build): the Play flavor checks for updates on every app start with the Google Play In-App Updates API. Normal updates use the flexible flow; high-priority updates (Play priority 4 or 5) use the immediate flow. The Play build does not download or install APKs and does not request `REQUEST_INSTALL_PACKAGES`.
 - **Air quality**
 - **Daylight**
 - **Android widgets** in small, medium, large, and 4×1 sizes
@@ -135,7 +136,7 @@ Install the signed APK from the latest GitHub Release (v1.3.12):
 3. Confirm the install, then open Fairbanks Weather.
 4. To add a widget, long-press the home screen, choose Widgets, and pick a Fairbanks Weather size: small, medium, large, or 4×1.
 
-The app is not listed on Google Play. From 1.3.2 on, it is signed with the certificate above so future updates install over it.
+The sideload APK remains available from GitHub and akadventure.net. A Google Play listing is prepared separately; Play installs update through Google Play. From 1.3.2 on, the sideload APK is signed with the certificate above so future sideload updates install over it.
 
 ### iPhone
 
@@ -151,7 +152,7 @@ The full Fairbanks weather page is at [https://akadventure.net/fairbanks-weather
 ## Releasing a new Android version
 
 1. Bump `versionCode` and `versionName` in `android/app/build.gradle` and the "Version x" strings in `MainActivity.java` and `SettingsActivity.java`; update the banner link in `generator/render.py` and the service-worker cache name in `generator/pwa.py`.
-2. Build and sign: `cd android && ./gradlew assembleRelease`, then zipalign and apksigner with the upload key. Check the certificate SHA-256 is `4793a611…f0cb8`.
+2. Build the sideload APK: `cd android && ./gradlew :app:assembleSideloadRelease`. Sign with the original sideload key if you have it, then check the certificate SHA-256 is `4793a611…f0cb8`. Build the Play bundle with `./gradlew :app:bundlePlayRelease` using the Play upload key from gitignored `keystore.properties` or the `PLAY_UPLOAD_*` environment variables. See [android/BUILD.md](android/BUILD.md).
 3. Write the release notes as Markdown with the changelog as `- ` bullet lines (they become the changelog in the manifest).
 4. Publish everything with one command, which creates the GitHub release and uploads the APK, copies the stable and versioned APKs to akadventure.net, verifies their SHA-256, and **regenerates `https://akadventure.net/apps/latest.json`** (written last, only after the APK copies match):
 
@@ -182,7 +183,7 @@ A wider community station list is also maintained by [Swingley Development](http
 
 ## Privacy
 
-No accounts, no ads, and no tracking. The Android app does not require a login. Location is optional and only used when you ask: to label a nearby CWOP home station if you turn that feature on, and for the **Near me** button on the station map. The Android update checker downloads the version list from akadventure.net; it sends no personal information.
+No accounts, no ads, and no tracking. The Android app does not require a login. Location is optional and only used when you ask: **Use device location** picks the nearest official station on the phone, and **Near me** centers the station map. Coordinates are not sent to the publisher’s servers. Privacy policy: [akadventure.net/fairbanks-weather/privacy](https://akadventure.net/fairbanks-weather/privacy/). The sideload update checker downloads the version list from akadventure.net; it sends no personal information. The Play build updates through Google Play.
 
 ## What’s in this repository
 
