@@ -2,7 +2,7 @@
 
 **by [Chena Web Works](https://chenawebworks.com)**
 
-Fairbanks, Alaska weather for Android (app and home-screen widgets) and iPhone (home-screen web app). Current conditions, the hourly and 7-day forecast, NWS alerts, and an aurora outlook built for Interior Alaska — including nights when a modest Kp is already worth a look.
+Fairbanks, Alaska weather for Android (app and home-screen widgets) and iPhone (native App Store app, plus the home-screen web app). Current conditions, the hourly and 7-day forecast, NWS alerts, and an aurora outlook built for Interior Alaska — including nights when a modest Kp is already worth a look.
 
 Live site: [akadventure.net/fairbanks-weather](https://akadventure.net/fairbanks-weather/)
 
@@ -82,7 +82,8 @@ Screenshots are mobile-sized captures of the live web page and iPhone web app (v
 - **Air quality**
 - **Daylight**
 - **Android widgets** in small, medium, large, and 4×1 sizes
-- **iPhone home-screen app** via Safari (Add to Home Screen)
+- **Native iPhone app** (version 1.4.0) with Home Screen and Lock Screen widgets
+- **iPhone home-screen web app** via Safari (Add to Home Screen)
 
 ## Download
 
@@ -139,6 +140,10 @@ The app is not listed on Google Play. From 1.3.2 on, it is signed with the certi
 
 ### iPhone
 
+The native iPhone app is in `ios/` (SwiftUI, iOS 17+, bundle ID `net.akadventure.fairbanksweather`, version 1.4.0). It is not on the App Store yet. Build and TestFlight steps are in [ios/BUILD.md](ios/BUILD.md). Listing copy and screenshots are in `store/ios/`.
+
+Until the App Store listing is live, iPhone users can still add the web app:
+
 1. Open [https://akadventure.net/fairbanks-weather/app/](https://akadventure.net/fairbanks-weather/app/) in **Safari** (not Chrome or in-app browsers).
 2. Tap the Share button.
 3. Tap **Add to Home Screen**, then Add.
@@ -187,6 +192,8 @@ No accounts, no ads, and no tracking. The Android app does not require a login. 
 ## What’s in this repository
 
 - `android/` — native Android app and widget source (`net.akadventure.fairbanksweather`)
+- `ios/` — native iPhone app and WidgetKit widgets (`net.akadventure.fairbanksweather`), version 1.4.0
+- `store/ios/` — App Store icon, screenshots, listing copy, and privacy-label notes
 - `generator/` — Python that builds the website, widget JSON, and iPhone web app
 - `screenshots/` — Android widget renders; `screenshots/images/` — mobile screenshots of the web page and iPhone web app
 

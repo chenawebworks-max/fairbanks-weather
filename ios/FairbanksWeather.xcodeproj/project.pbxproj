@@ -1,0 +1,691 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		055AE3AACA6178309D898BCE /* WeatherAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = C36E643309892A18109E8C1E /* WeatherAPI.swift */; };
+		07054061FD2AFB2AE6618C73 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 1BCC7594720D441F6D857F48 /* PrivacyInfo.xcprivacy */; };
+		08F25FFF6304D83BE32044B5 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBF4091D6CE1DC7A0E3EC610 /* RootView.swift */; };
+		09B37E6B0778209681388FD0 /* widget.json in Resources */ = {isa = PBXBuildFile; fileRef = 5EE5A6F316F1062573D9769B /* widget.json */; };
+		0F9CA2943F0BD27CF9FF511C /* KpDialView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D60C2DE699282FD369FA7C89 /* KpDialView.swift */; };
+		13A989A6C95207AA44D26E64 /* WeatherIconView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BD59392B605B7B1DB3C79E2 /* WeatherIconView.swift */; };
+		1BD3DC81D143AD40636FD1EF /* FairbanksWeatherApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = CDE111B134750CEDE36ACE21 /* FairbanksWeatherApp.swift */; };
+		1DFB8159896F9B27DFB31FD8 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F693475643097177D426F07D /* SettingsView.swift */; };
+		230EE3A59ED179B79E102BAE /* WeatherAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = C36E643309892A18109E8C1E /* WeatherAPI.swift */; };
+		293E6D8FAD3D05EEADD046D4 /* CardChrome.swift in Sources */ = {isa = PBXBuildFile; fileRef = 06E8915888E6057C41F2BBEB /* CardChrome.swift */; };
+		4611D5E5A6C5EAE709768828 /* WeatherIconView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BD59392B605B7B1DB3C79E2 /* WeatherIconView.swift */; };
+		4C1E5C459A6612D4E208AFEF /* WeatherFormat.swift in Sources */ = {isa = PBXBuildFile; fileRef = D32FD39D34E328582E3D92D8 /* WeatherFormat.swift */; };
+		541B09B8A48B03FE75B9C0F4 /* AviationAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81C497EB348C5BD5396DE163 /* AviationAPI.swift */; };
+		583B49D43421C576E76B1F8B /* WeatherModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 55ABDF728FCFFF33B4DE9D6A /* WeatherModels.swift */; };
+		5C28D452C3B63E5BCB43ADBB /* AppUpdateChecker.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE6A5FF72A9B5C1FFE4E6F14 /* AppUpdateChecker.swift */; };
+		69A8BAFA0BE8AC7A4EF78B90 /* StationMapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F82BA5CFC28CE81ED8B42825 /* StationMapView.swift */; };
+		6DCFFDEDC29A87B6CB9B6722 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 0271E3A8C5F3F918408A36FC /* Assets.xcassets */; };
+		7378D3A80090F002DEA93E49 /* WeatherStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0D5340B462D5872D0C90EB4 /* WeatherStore.swift */; };
+		74872B427BD662BC9BA5AF99 /* KpDialView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D60C2DE699282FD369FA7C89 /* KpDialView.swift */; };
+		76C031DB9654AAF44192E601 /* StationsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F552AFBC850C1DCC92148FCD /* StationsView.swift */; };
+		7B67CBB4B466EEF45447B5C6 /* FairbanksWeatherWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = B1F269171D9D0B36B35DC0E7 /* FairbanksWeatherWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		99679A94EB38C9E50ED354C3 /* data.json in Resources */ = {isa = PBXBuildFile; fileRef = 526602043543F09079884119 /* data.json */; };
+		9F3CC2B77D9725FE9CDB211C /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4AD06B407419F703BB0017BF /* Theme.swift */; };
+		AF1DC5C590E052A9AB9A4A2B /* UpdateCheckerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C61119EFAEFA145D29247F1E /* UpdateCheckerTests.swift */; };
+		B605C4267DB8B5A938AB2705 /* FairbanksWeatherWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAB35BE29D96F11F0AB8C8DE /* FairbanksWeatherWidgets.swift */; };
+		B91B043B323FD4A1B3013F5E /* AviationViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 48EB0481FB1BF1458690481C /* AviationViews.swift */; };
+		BB11F4C4D5B0F024C046B663 /* WeatherParsingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9D568B3DF72003C15363FE4 /* WeatherParsingTests.swift */; };
+		D3060F628D74C91AC635FDF4 /* WeatherFormat.swift in Sources */ = {isa = PBXBuildFile; fileRef = D32FD39D34E328582E3D92D8 /* WeatherFormat.swift */; };
+		D4824BE44D47D891EE9AFE9A /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 86738F1E364DBEE7BB38402C /* PrivacyInfo.xcprivacy */; };
+		D51B14F93D33A627ED648651 /* WeatherModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 55ABDF728FCFFF33B4DE9D6A /* WeatherModels.swift */; };
+		DE4AC746D2AA9DBFFCD84CB1 /* CamsCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = D420B27B5A954E541420ADED /* CamsCard.swift */; };
+		EC6A7EA23CF966FE3414FA7D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 0271E3A8C5F3F918408A36FC /* Assets.xcassets */; };
+		EE3FAC534B6A5C1E99573724 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C47CD2D4D0D20E56530B1244 /* HomeView.swift */; };
+		F75BFB26D36D412D287A7E3A /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4AD06B407419F703BB0017BF /* Theme.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		1D0B9CDC33587D07A22054D6 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = C17763A6AC252E00556F0A51 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = F5BC8D533B912616DB5F7078;
+			remoteInfo = FairbanksWeatherWidgets;
+		};
+		94D4300A5BA2EE09F7D9CC28 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = C17763A6AC252E00556F0A51 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A28A6D13CBEB221A0B378A29;
+			remoteInfo = FairbanksWeather;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		C568D8D27D317AEE4AC9CDDC /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				7B67CBB4B466EEF45447B5C6 /* FairbanksWeatherWidgets.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		0271E3A8C5F3F918408A36FC /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		06E8915888E6057C41F2BBEB /* CardChrome.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CardChrome.swift; sourceTree = "<group>"; };
+		0EFF129747A41953BAEB98F0 /* FairbanksWeatherWidgets.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = FairbanksWeatherWidgets.entitlements; sourceTree = "<group>"; };
+		1BCC7594720D441F6D857F48 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		1F9FB7FA4303DFAF4CD1B07B /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		48EB0481FB1BF1458690481C /* AviationViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AviationViews.swift; sourceTree = "<group>"; };
+		4AD06B407419F703BB0017BF /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		522A2C10C8EB8A4EBD3BCE14 /* FairbanksWeatherTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = FairbanksWeatherTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		526602043543F09079884119 /* data.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = data.json; sourceTree = "<group>"; };
+		55ABDF728FCFFF33B4DE9D6A /* WeatherModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeatherModels.swift; sourceTree = "<group>"; };
+		55C56CFA58911D9A50BC4E69 /* FairbanksWeather.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = FairbanksWeather.entitlements; sourceTree = "<group>"; };
+		5EE5A6F316F1062573D9769B /* widget.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = widget.json; sourceTree = "<group>"; };
+		7808B291D8AF5D5B851969F4 /* FairbanksWeather.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = FairbanksWeather.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		81C497EB348C5BD5396DE163 /* AviationAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AviationAPI.swift; sourceTree = "<group>"; };
+		86738F1E364DBEE7BB38402C /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		9BD59392B605B7B1DB3C79E2 /* WeatherIconView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeatherIconView.swift; sourceTree = "<group>"; };
+		AAB35BE29D96F11F0AB8C8DE /* FairbanksWeatherWidgets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FairbanksWeatherWidgets.swift; sourceTree = "<group>"; };
+		B1F269171D9D0B36B35DC0E7 /* FairbanksWeatherWidgets.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = FairbanksWeatherWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		BBF4091D6CE1DC7A0E3EC610 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
+		C36E643309892A18109E8C1E /* WeatherAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeatherAPI.swift; sourceTree = "<group>"; };
+		C47CD2D4D0D20E56530B1244 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
+		C61119EFAEFA145D29247F1E /* UpdateCheckerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpdateCheckerTests.swift; sourceTree = "<group>"; };
+		C9D568B3DF72003C15363FE4 /* WeatherParsingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeatherParsingTests.swift; sourceTree = "<group>"; };
+		CDE111B134750CEDE36ACE21 /* FairbanksWeatherApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FairbanksWeatherApp.swift; sourceTree = "<group>"; };
+		CE6A5FF72A9B5C1FFE4E6F14 /* AppUpdateChecker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppUpdateChecker.swift; sourceTree = "<group>"; };
+		D0D5340B462D5872D0C90EB4 /* WeatherStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeatherStore.swift; sourceTree = "<group>"; };
+		D32FD39D34E328582E3D92D8 /* WeatherFormat.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeatherFormat.swift; sourceTree = "<group>"; };
+		D420B27B5A954E541420ADED /* CamsCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CamsCard.swift; sourceTree = "<group>"; };
+		D60C2DE699282FD369FA7C89 /* KpDialView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KpDialView.swift; sourceTree = "<group>"; };
+		DF9C5835D3E96F2AC60BF04C /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		F552AFBC850C1DCC92148FCD /* StationsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StationsView.swift; sourceTree = "<group>"; };
+		F693475643097177D426F07D /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		F82BA5CFC28CE81ED8B42825 /* StationMapView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StationMapView.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		07C78B02335D714771C63755 /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				D60C2DE699282FD369FA7C89 /* KpDialView.swift */,
+				4AD06B407419F703BB0017BF /* Theme.swift */,
+				C36E643309892A18109E8C1E /* WeatherAPI.swift */,
+				D32FD39D34E328582E3D92D8 /* WeatherFormat.swift */,
+				9BD59392B605B7B1DB3C79E2 /* WeatherIconView.swift */,
+				55ABDF728FCFFF33B4DE9D6A /* WeatherModels.swift */,
+			);
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		66084D2108206BA1429BB846 /* FairbanksWeather */ = {
+			isa = PBXGroup;
+			children = (
+				CE6A5FF72A9B5C1FFE4E6F14 /* AppUpdateChecker.swift */,
+				0271E3A8C5F3F918408A36FC /* Assets.xcassets */,
+				81C497EB348C5BD5396DE163 /* AviationAPI.swift */,
+				55C56CFA58911D9A50BC4E69 /* FairbanksWeather.entitlements */,
+				CDE111B134750CEDE36ACE21 /* FairbanksWeatherApp.swift */,
+				1F9FB7FA4303DFAF4CD1B07B /* Info.plist */,
+				86738F1E364DBEE7BB38402C /* PrivacyInfo.xcprivacy */,
+				D0D5340B462D5872D0C90EB4 /* WeatherStore.swift */,
+				CB5FEC9BE1C39F0D9106CC4A /* Views */,
+			);
+			path = FairbanksWeather;
+			sourceTree = "<group>";
+		};
+		6945C1D8A9F25A94D9E79A91 /* Fixtures */ = {
+			isa = PBXGroup;
+			children = (
+				526602043543F09079884119 /* data.json */,
+				5EE5A6F316F1062573D9769B /* widget.json */,
+			);
+			path = Fixtures;
+			sourceTree = "<group>";
+		};
+		6D02B11CA6E474A045B58686 /* FairbanksWeatherTests */ = {
+			isa = PBXGroup;
+			children = (
+				C61119EFAEFA145D29247F1E /* UpdateCheckerTests.swift */,
+				C9D568B3DF72003C15363FE4 /* WeatherParsingTests.swift */,
+				6945C1D8A9F25A94D9E79A91 /* Fixtures */,
+			);
+			path = FairbanksWeatherTests;
+			sourceTree = "<group>";
+		};
+		AB1870A51124B73E941609CD /* FairbanksWeatherWidgets */ = {
+			isa = PBXGroup;
+			children = (
+				0EFF129747A41953BAEB98F0 /* FairbanksWeatherWidgets.entitlements */,
+				AAB35BE29D96F11F0AB8C8DE /* FairbanksWeatherWidgets.swift */,
+				DF9C5835D3E96F2AC60BF04C /* Info.plist */,
+				1BCC7594720D441F6D857F48 /* PrivacyInfo.xcprivacy */,
+			);
+			path = FairbanksWeatherWidgets;
+			sourceTree = "<group>";
+		};
+		BCB5B9418FE14C65D4700257 = {
+			isa = PBXGroup;
+			children = (
+				66084D2108206BA1429BB846 /* FairbanksWeather */,
+				6D02B11CA6E474A045B58686 /* FairbanksWeatherTests */,
+				AB1870A51124B73E941609CD /* FairbanksWeatherWidgets */,
+				07C78B02335D714771C63755 /* Shared */,
+				FD823A533B4BCD65B941CA0E /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		CB5FEC9BE1C39F0D9106CC4A /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				48EB0481FB1BF1458690481C /* AviationViews.swift */,
+				D420B27B5A954E541420ADED /* CamsCard.swift */,
+				06E8915888E6057C41F2BBEB /* CardChrome.swift */,
+				C47CD2D4D0D20E56530B1244 /* HomeView.swift */,
+				BBF4091D6CE1DC7A0E3EC610 /* RootView.swift */,
+				F693475643097177D426F07D /* SettingsView.swift */,
+				F82BA5CFC28CE81ED8B42825 /* StationMapView.swift */,
+				F552AFBC850C1DCC92148FCD /* StationsView.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		FD823A533B4BCD65B941CA0E /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				7808B291D8AF5D5B851969F4 /* FairbanksWeather.app */,
+				522A2C10C8EB8A4EBD3BCE14 /* FairbanksWeatherTests.xctest */,
+				B1F269171D9D0B36B35DC0E7 /* FairbanksWeatherWidgets.appex */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		872A024FE5AD756BA0B1D8E1 /* FairbanksWeatherTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 62986A6A2A5B8355AACBC669 /* Build configuration list for PBXNativeTarget "FairbanksWeatherTests" */;
+			buildPhases = (
+				A3E428C0ED6B998D6400EE7F /* Sources */,
+				9698CF9FF983BB7725252A83 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				429CDA2885A6296D65285384 /* PBXTargetDependency */,
+			);
+			name = FairbanksWeatherTests;
+			packageProductDependencies = (
+			);
+			productName = FairbanksWeatherTests;
+			productReference = 522A2C10C8EB8A4EBD3BCE14 /* FairbanksWeatherTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		A28A6D13CBEB221A0B378A29 /* FairbanksWeather */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = CFB79E06A425E0C606F9DA13 /* Build configuration list for PBXNativeTarget "FairbanksWeather" */;
+			buildPhases = (
+				98F865634A4F79F9757FECFB /* Sources */,
+				B9F9F66801BF4596DD49E62D /* Resources */,
+				C568D8D27D317AEE4AC9CDDC /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				83F5B4A938D41FB2008D173F /* PBXTargetDependency */,
+			);
+			name = FairbanksWeather;
+			packageProductDependencies = (
+			);
+			productName = FairbanksWeather;
+			productReference = 7808B291D8AF5D5B851969F4 /* FairbanksWeather.app */;
+			productType = "com.apple.product-type.application";
+		};
+		F5BC8D533B912616DB5F7078 /* FairbanksWeatherWidgets */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 007092E6565E4A5E5D609753 /* Build configuration list for PBXNativeTarget "FairbanksWeatherWidgets" */;
+			buildPhases = (
+				63CB9E7DA69E47909EAB078D /* Sources */,
+				B54D7DD786E04BA319D42BAD /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = FairbanksWeatherWidgets;
+			packageProductDependencies = (
+			);
+			productName = FairbanksWeatherWidgets;
+			productReference = B1F269171D9D0B36B35DC0E7 /* FairbanksWeatherWidgets.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		C17763A6AC252E00556F0A51 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					872A024FE5AD756BA0B1D8E1 = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Automatic;
+					};
+					A28A6D13CBEB221A0B378A29 = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Automatic;
+					};
+					F5BC8D533B912616DB5F7078 = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 8D86D102C936FD634A6E0919 /* Build configuration list for PBXProject "FairbanksWeather" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = BCB5B9418FE14C65D4700257;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = FD823A533B4BCD65B941CA0E /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				A28A6D13CBEB221A0B378A29 /* FairbanksWeather */,
+				F5BC8D533B912616DB5F7078 /* FairbanksWeatherWidgets */,
+				872A024FE5AD756BA0B1D8E1 /* FairbanksWeatherTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		9698CF9FF983BB7725252A83 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				99679A94EB38C9E50ED354C3 /* data.json in Resources */,
+				09B37E6B0778209681388FD0 /* widget.json in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B54D7DD786E04BA319D42BAD /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				6DCFFDEDC29A87B6CB9B6722 /* Assets.xcassets in Resources */,
+				07054061FD2AFB2AE6618C73 /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B9F9F66801BF4596DD49E62D /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				EC6A7EA23CF966FE3414FA7D /* Assets.xcassets in Resources */,
+				D4824BE44D47D891EE9AFE9A /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		63CB9E7DA69E47909EAB078D /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B605C4267DB8B5A938AB2705 /* FairbanksWeatherWidgets.swift in Sources */,
+				74872B427BD662BC9BA5AF99 /* KpDialView.swift in Sources */,
+				9F3CC2B77D9725FE9CDB211C /* Theme.swift in Sources */,
+				055AE3AACA6178309D898BCE /* WeatherAPI.swift in Sources */,
+				4C1E5C459A6612D4E208AFEF /* WeatherFormat.swift in Sources */,
+				4611D5E5A6C5EAE709768828 /* WeatherIconView.swift in Sources */,
+				583B49D43421C576E76B1F8B /* WeatherModels.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		98F865634A4F79F9757FECFB /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				5C28D452C3B63E5BCB43ADBB /* AppUpdateChecker.swift in Sources */,
+				541B09B8A48B03FE75B9C0F4 /* AviationAPI.swift in Sources */,
+				B91B043B323FD4A1B3013F5E /* AviationViews.swift in Sources */,
+				DE4AC746D2AA9DBFFCD84CB1 /* CamsCard.swift in Sources */,
+				293E6D8FAD3D05EEADD046D4 /* CardChrome.swift in Sources */,
+				1BD3DC81D143AD40636FD1EF /* FairbanksWeatherApp.swift in Sources */,
+				EE3FAC534B6A5C1E99573724 /* HomeView.swift in Sources */,
+				0F9CA2943F0BD27CF9FF511C /* KpDialView.swift in Sources */,
+				08F25FFF6304D83BE32044B5 /* RootView.swift in Sources */,
+				1DFB8159896F9B27DFB31FD8 /* SettingsView.swift in Sources */,
+				69A8BAFA0BE8AC7A4EF78B90 /* StationMapView.swift in Sources */,
+				76C031DB9654AAF44192E601 /* StationsView.swift in Sources */,
+				F75BFB26D36D412D287A7E3A /* Theme.swift in Sources */,
+				230EE3A59ED179B79E102BAE /* WeatherAPI.swift in Sources */,
+				D3060F628D74C91AC635FDF4 /* WeatherFormat.swift in Sources */,
+				13A989A6C95207AA44D26E64 /* WeatherIconView.swift in Sources */,
+				D51B14F93D33A627ED648651 /* WeatherModels.swift in Sources */,
+				7378D3A80090F002DEA93E49 /* WeatherStore.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A3E428C0ED6B998D6400EE7F /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AF1DC5C590E052A9AB9A4A2B /* UpdateCheckerTests.swift in Sources */,
+				BB11F4C4D5B0F024C046B663 /* WeatherParsingTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		429CDA2885A6296D65285384 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A28A6D13CBEB221A0B378A29 /* FairbanksWeather */;
+			targetProxy = 94D4300A5BA2EE09F7D9CC28 /* PBXContainerItemProxy */;
+		};
+		83F5B4A938D41FB2008D173F /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = F5BC8D533B912616DB5F7078 /* FairbanksWeatherWidgets */;
+			targetProxy = 1D0B9CDC33587D07A22054D6 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		0F46040D06AC5F2EB63A44D1 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = FairbanksWeatherWidgets/FairbanksWeatherWidgets.entitlements;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = FairbanksWeatherWidgets/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = net.akadventure.fairbanksweather.widgets;
+				PRODUCT_NAME = FairbanksWeatherWidgets;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		675217DB00D5473DA4EB9C45 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = FairbanksWeather/FairbanksWeather.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = FairbanksWeather/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = net.akadventure.fairbanksweather;
+				PRODUCT_NAME = "Fairbanks Weather";
+				SDKROOT = iphoneos;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		B55859CA679CD922FFAD0DEA /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = FairbanksWeather/FairbanksWeather.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = FairbanksWeather/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = net.akadventure.fairbanksweather;
+				PRODUCT_NAME = "Fairbanks Weather";
+				SDKROOT = iphoneos;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		B9DC55B0861E2B695E1663F9 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = net.akadventure.fairbanksweather.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Fairbanks Weather.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Fairbanks Weather";
+			};
+			name = Debug;
+		};
+		CCE4FC71D88CB332B22B0909 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGNING_ALLOWED = NO;
+				CODE_SIGNING_REQUIRED = NO;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.4.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		CF7CA8A1A1B304CC6F1356C2 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGNING_ALLOWED = NO;
+				CODE_SIGNING_REQUIRED = NO;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = "";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.4.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		D8E1A5DAAE043A1F149B5028 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = FairbanksWeatherWidgets/FairbanksWeatherWidgets.entitlements;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = FairbanksWeatherWidgets/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = net.akadventure.fairbanksweather.widgets;
+				PRODUCT_NAME = FairbanksWeatherWidgets;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		DE514F971DBADA1085938596 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = net.akadventure.fairbanksweather.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Fairbanks Weather.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Fairbanks Weather";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		007092E6565E4A5E5D609753 /* Build configuration list for PBXNativeTarget "FairbanksWeatherWidgets" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				0F46040D06AC5F2EB63A44D1 /* Debug */,
+				D8E1A5DAAE043A1F149B5028 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		62986A6A2A5B8355AACBC669 /* Build configuration list for PBXNativeTarget "FairbanksWeatherTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B9DC55B0861E2B695E1663F9 /* Debug */,
+				DE514F971DBADA1085938596 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		8D86D102C936FD634A6E0919 /* Build configuration list for PBXProject "FairbanksWeather" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				CCE4FC71D88CB332B22B0909 /* Debug */,
+				CF7CA8A1A1B304CC6F1356C2 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		CFB79E06A425E0C606F9DA13 /* Build configuration list for PBXNativeTarget "FairbanksWeather" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				675217DB00D5473DA4EB9C45 /* Debug */,
+				B55859CA679CD922FFAD0DEA /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = C17763A6AC252E00556F0A51 /* Project object */;
+}
