@@ -5,6 +5,8 @@
 *.pass
 keystore.properties
 local.properties
+secrets/
+android/secrets/
 .env
 *.pem
 id_rsa

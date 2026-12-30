@@ -86,10 +86,12 @@ public class MainActivity extends AppCompatActivity {
         root.addView(swipe, new LinearLayout.LayoutParams(-1, 0, 1));
         setContentView(root);
         SysBars.attach(this, root);
+        Updates.attach(this);
         maybePerms();
         AlertReceiver.schedule(this);
         renderFromCache();
         refresh(false);
+        Updates.onAppStart(this);
         readAlertIntent(getIntent());
         openPendingAlert();
     }
@@ -238,21 +240,25 @@ public class MainActivity extends AppCompatActivity {
     @Override protected void onResume() {
         super.onResume();
         renderFromCache();
-        UpdateChecker.maybeCheckDaily(this);   // v1.3.11: look for a newer app version at most once a day
+        Updates.onResume(this);
         RefreshWorker.ensureScheduled(this);
         if (WeatherData.isStale(this)) refresh(false);
     }
 
     private void maybePerms() {
-        if (Prefs.locationMode(this) == 1) {
-            if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
-                ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION}, 1);
-            }
+        if (Prefs.locationMode(this) == 1 && !DeviceLocation.hasPermission(this)) {
+            ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION}, 1);
         }
-        if (Build.VERSION.SDK_INT >= 33) {
-            if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
-                ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.POST_NOTIFICATIONS}, 2);
-            }
+        if (Build.VERSION.SDK_INT >= 33
+                && ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+                && !Prefs.p(this).getBoolean("asked_notifications", false)) {
+            Prefs.p(this).edit().putBoolean("asked_notifications", true).apply();
+            new AlertDialog.Builder(this)
+                    .setTitle("Weather alert notifications")
+                    .setMessage("Fairbanks Weather can notify you when the National Weather Service issues a new alert for the Fairbanks area. Notifications are optional.")
+                    .setPositiveButton("Allow", (d, w) -> ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.POST_NOTIFICATIONS}, 2))
+                    .setNegativeButton("Not now", null)
+                    .show();
         }
     }
 
@@ -265,6 +271,8 @@ public class MainActivity extends AppCompatActivity {
             runOnUiThread(() -> { swipe.setRefreshing(false); renderFromCache(); openPendingAlert(); });
         }).start();
     }
+
+    public void renderFromCachePublic() { renderFromCache(); }
 
     private void renderFromCache() {
         String raw = getSharedPreferences(WeatherData.PREFS, MODE_PRIVATE).getString("json", null);
@@ -288,8 +296,15 @@ public class MainActivity extends AppCompatActivity {
         JSONObject cur = d.optJSONObject("current");
         if (cur == null) cur = new JSONObject();
         String place = cur.optString("station", "Fairbanks, Alaska");
-        if (Prefs.locationMode(this) == 2) place = Prefs.stationName(this) + " (" + Prefs.stationId(this) + ")";
-        View upd = updateBanner();
+        JSONObject near = null;
+        if (Prefs.locationMode(this) == 1) {
+            near = DeviceLocation.nearestStation(this, DeviceLocation.lastKnown(this));
+            if (near != null) place = near.optString("name") + " (" + near.optString("id") + ") · nearest station";
+        } else if (Prefs.locationMode(this) == 2) {
+            place = Prefs.stationName(this) + " (" + Prefs.stationId(this) + ")";
+            near = stationById(d, Prefs.stationId(this));
+        }
+        View upd = Updates.banner(this);
         if (upd != null) col.addView(upd);
         col.addView(tv(place, 14, 0xFFB9D3DF));
 
@@ -316,8 +331,9 @@ public class MainActivity extends AppCompatActivity {
         if (ic != 0) icon.setImageResource(ic);
         LinearLayout.LayoutParams ip = new LinearLayout.LayoutParams(dp(72), dp(72));
         row.addView(icon, ip);
-        Double nowF = cur.has("temp_f") && !cur.isNull("temp_f") ? cur.optDouble("temp_f") : null;
-        TextView big = tv(temp(cur.opt("temp_f"), celsius), 58, WeatherData.isVeryCold(nowF) ? 0xFF7EC8FF : 0xFFFFFFFF);
+        Object tempSrc = (near != null && near.has("temp_f") && !near.isNull("temp_f")) ? near.opt("temp_f") : cur.opt("temp_f");
+        Double nowF = tempSrc instanceof Number ? ((Number) tempSrc).doubleValue() : (cur.has("temp_f") && !cur.isNull("temp_f") ? cur.optDouble("temp_f") : null);
+        TextView big = tv(temp(tempSrc, celsius), 58, WeatherData.isVeryCold(nowF) ? 0xFF7EC8FF : 0xFFFFFFFF);
         big.setTypeface(Typeface.SANS_SERIF, Typeface.BOLD);
         row.addView(big);
         n.addView(row);
@@ -1183,38 +1199,21 @@ public class MainActivity extends AppCompatActivity {
     private void showAbout() {
         new AlertDialog.Builder(this)
                 .setTitle("Fairbanks Weather")
-                .setMessage("Version 1.3.12\nby Chena Web Works\n\nData from the National Weather Service and other public sources listed on the Fairbanks Weather page. Observations are preliminary.")
+                .setMessage("Version 1.4.0\nby Chena Web Works and AI Solutions\n\nData from the National Weather Service and other public sources listed on the Fairbanks Weather page. Observations are preliminary.\n\nPrivacy: " + Links.PRIVACY)
                 .setPositiveButton("OK", null)
-                .setNeutralButton("Chena Web Works", (d, w) -> openChena())
-                .setNegativeButton("Releases on GitHub", (d, w) -> UpdateChecker.openUrl(this, UpdateChecker.RELEASES_URL))
+                .setNeutralButton("Privacy policy", (d, w) -> Links.open(this, Links.PRIVACY))
+                .setNegativeButton(BuildConfig.PLAY_STORE ? "Google Play" : "Releases on GitHub", (d, w) -> Updates.openAboutReleases(this))
                 .show();
     }
 
-    // ---- update banner (v1.3.11): unobtrusive, only when the manifest lists a newer versionCode ----
-    private View updateBanner() {
-        final UpdateChecker.Info i = UpdateChecker.cached(this);
-        if (!UpdateChecker.available(this, i) || UpdateChecker.dismissed(this, i)) return null;
-        LinearLayout b = new LinearLayout(this);
-        b.setOrientation(LinearLayout.HORIZONTAL);
-        b.setGravity(Gravity.CENTER_VERTICAL);
-        GradientDrawable bg = new GradientDrawable();
-        bg.setColor(0xFF123A24); bg.setCornerRadius(dp(12)); bg.setStroke(dp(1), 0xFF2F6B49);
-        b.setBackground(bg);
-        b.setPadding(dp(12), dp(6), dp(6), dp(6));
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
-        lp.topMargin = dp(4); lp.bottomMargin = dp(8);
-        b.setLayoutParams(lp);
-        TextView t = tv("Update available: v" + i.versionName, 14, 0xFFC9F0D8);
-        t.setLayoutParams(new LinearLayout.LayoutParams(0, -2, 1));
-        b.addView(t);
-        android.widget.Button go = new android.widget.Button(this);
-        go.setText("View"); go.setAllCaps(false);
-        go.setOnClickListener(v -> startActivity(new Intent(this, UpdateActivity.class)));
-        b.addView(go);
-        android.widget.Button x = new android.widget.Button(this);
-        x.setText("\u2715"); x.setAllCaps(false); x.setContentDescription("Dismiss update notice");
-        x.setOnClickListener(v -> { UpdateChecker.dismiss(this, i); renderFromCache(); });
-        b.addView(x);
-        return b;
+    private JSONObject stationById(JSONObject d, String id) {
+        if (d == null || id == null) return null;
+        JSONArray st = d.optJSONArray("stations");
+        if (st == null) return null;
+        for (int i = 0; i < st.length(); i++) {
+            JSONObject s = st.optJSONObject(i);
+            if (s != null && id.equals(s.optString("id"))) return s;
+        }
+        return null;
     }
 }

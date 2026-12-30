@@ -1,4 +1,30 @@
 plugins { id 'com.android.application' }
+
+def keystoreProperties = new Properties()
+def keystorePropertiesFile = rootProject.file('keystore.properties')
+if (keystorePropertiesFile.exists()) {
+    keystorePropertiesFile.withInputStream { keystoreProperties.load(it) }
+}
+
+def propOrEnv = { String prop, String env ->
+    def v = keystoreProperties.getProperty(prop)
+    if (v != null && !v.trim().isEmpty()) return v.trim()
+    v = System.getenv(env)
+    return (v != null && !v.trim().isEmpty()) ? v.trim() : null
+}
+
+def playStoreFile = propOrEnv('storeFile', 'PLAY_UPLOAD_STORE_FILE')
+def playStorePassword = propOrEnv('storePassword', 'PLAY_UPLOAD_STORE_PASSWORD')
+def playKeyAlias = propOrEnv('keyAlias', 'PLAY_UPLOAD_KEY_ALIAS') ?: 'upload'
+def playKeyPassword = propOrEnv('keyPassword', 'PLAY_UPLOAD_KEY_PASSWORD') ?: playStorePassword
+def playSigningReady = playStoreFile && playStorePassword && playKeyAlias && playKeyPassword && rootProject.file(playStoreFile).exists()
+
+def sideStoreFile = propOrEnv('sideloadStoreFile', 'SIDELOAD_STORE_FILE')
+def sideStorePassword = propOrEnv('sideloadStorePassword', 'SIDELOAD_STORE_PASSWORD')
+def sideKeyAlias = propOrEnv('sideloadKeyAlias', 'SIDELOAD_KEY_ALIAS')
+def sideKeyPassword = propOrEnv('sideloadKeyPassword', 'SIDELOAD_KEY_PASSWORD') ?: sideStorePassword
+def sideloadSigningReady = sideStoreFile && sideStorePassword && sideKeyAlias && sideKeyPassword && rootProject.file(sideStoreFile).exists()
+
 android {
     namespace 'net.akadventure.fairbanksweather'
     compileSdk 36
@@ -6,18 +32,59 @@ android {
         applicationId 'net.akadventure.fairbanksweather'
         minSdk 26
         targetSdk 36
-        versionCode 16
-        versionName '1.3.12'
+        versionCode 17
+        versionName '1.4.0'
+        testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
+    }
+    flavorDimensions 'channel'
+    productFlavors {
+        sideload {
+            dimension 'channel'
+            isDefault true
+            buildConfigField 'boolean', 'PLAY_STORE', 'false'
+        }
+        play {
+            dimension 'channel'
+            buildConfigField 'boolean', 'PLAY_STORE', 'true'
+        }
+    }
+    signingConfigs {
+        playUpload {
+            if (playSigningReady) {
+                storeFile rootProject.file(playStoreFile)
+                storePassword playStorePassword
+                keyAlias playKeyAlias
+                keyPassword playKeyPassword
+            }
+        }
+        sideloadRelease {
+            if (sideloadSigningReady) {
+                storeFile rootProject.file(sideStoreFile)
+                storePassword sideStorePassword
+                keyAlias sideKeyAlias
+                keyPassword sideKeyPassword
+            }
+        }
     }
     buildTypes {
-        release { minifyEnabled false }
+        release {
+            minifyEnabled false
+        }
     }
+    productFlavors.sideload.signingConfig sideloadSigningReady ? signingConfigs.sideloadRelease : signingConfigs.debug
+    productFlavors.play.signingConfig playSigningReady ? signingConfigs.playUpload : signingConfigs.debug
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    buildFeatures { buildConfig true }
     lint { abortOnError false; checkReleaseBuilds false }
+    testOptions { unitTests.returnDefaultValues = true }
 }
+
 dependencies {
     implementation 'androidx.appcompat:appcompat:1.7.0'
     implementation 'com.google.android.material:material:1.12.0'
     implementation 'androidx.swiperefreshlayout:swiperefreshlayout:1.1.0'
     implementation 'androidx.work:work-runtime:2.9.1'
+    playImplementation 'com.google.android.play:app-update:2.1.0'
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.json:json:20240303'
 }

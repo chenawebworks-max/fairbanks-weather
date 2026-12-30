@@ -211,7 +211,7 @@ public class WeatherData {
             c.setConnectTimeout(15000);
             c.setReadTimeout(20000);
             c.setUseCaches(false);
-            c.setRequestProperty("User-Agent", "FairbanksWeather/1.3.3 (https://akadventure.net/fairbanks-weather/)");
+            c.setRequestProperty("User-Agent", "FairbanksWeather/1.4.0 (https://akadventure.net/fairbanks-weather/)");
             c.setRequestProperty("Accept", "application/json");
             if (etag != null) c.setRequestProperty("If-None-Match", etag);
             c.setInstanceFollowRedirects(true);
